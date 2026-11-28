@@ -11,15 +11,15 @@ function ok(condition, label) {
   if (!condition) throw new Error(label);
 }
 
-ok(index.includes("helpRow('focus','[n]','full-screen mission watch — same verified live sync')"),
+ok(index.includes("helpRow('focus','[n]','full-screen mission watch — same source status')"),
   'focus is discoverable in mission help');
-ok(index.includes("focus:function(a){liveTrack(parseInt(a[0],10)||1,{focus:true});return null;}"),
+ok(index.includes("focus:function(a){liveTrack(a.length?(parseInt(a[0],10)||1):null,{focus:true});return null;}"),
   'focus accepts the same one-based mission selector as track');
 ok(index.includes('function liveTrack(n,options)') && index.includes('runLive(m,realMission,options)'),
   'focus and track share one live data engine');
 ok(index.includes("var focusMode=!!options.focus"), 'focus is a presentation mode, not a second polling engine');
 ok(index.includes("var experienceId='live'"), 'focus remains governed by the live Experience Kernel lane');
-ok(index.includes("options.focus?'MISSION FOCUS ENGAGED':'LIVE SYNC ENGAGED'"),
+ok(index.includes("options.focus?'MISSION FOCUS ENGAGED':'SOURCE WATCH ENGAGED'"),
   'focus engagement is explicit in terminal history');
 
 ok(index.includes('.live-focus{') && index.includes('position:fixed;inset:0;z-index:60'),
@@ -60,21 +60,21 @@ ok(index.includes("experienceOn(experienceId,document,'fullscreenchange'"),
 ok(index.includes("if(document.activeElement===input)input.blur();"),
   'dominant scenes dismiss the mobile keyboard before presentation');
 
-ok(index.includes("panel.scrollIntoView({block:'start',inline:'nearest'});"),
-  'inline track aligns its animation to the top of the viewport');
+ok(index.includes("if(focusMode)return;\n      scroll();"),
+  'inline track uses the shared dock-aware scene reveal');
 ok(index.includes('else keepStageVisible();'), 'track reveals the scene as soon as it is mounted');
-ok((index.match(/keepStageVisible\(\);/g) || []).length >= 4,
-  'retarget, ignition and event transitions keep inline track visible');
-ok(index.includes("if(focusMode)return;\n      panel.scrollIntoView"),
+ok((index.match(/keepStageVisible\(\);/g) || []).length >= 3,
+  'mount, retarget and confirmed events keep inline track visible');
+ok(index.includes("if(focusMode)return;\n      scroll();"),
   'fixed focus mode never scrolls the background document');
 
 ok(index.includes('.focus-clock{') && index.includes('focusClock.textContent=clock'),
-  'focus carries a large clock driven by the real live clock state');
+  'focus carries a large source-status-aware clock');
 ok(index.includes("focusStatus.textContent=disposition.code"),
   'focus carries source-derived mission disposition');
-ok(index.includes("' · CHECK '+new Date(lastPoll).toISOString().slice(11,19)+' UTC'"),
-  'focus exposes the last source check time');
-ok(index.includes('REAL T-0 · SOURCE STATUS · MODELED ASCENT'),
+ok(index.includes("(m.statusSource||m.source||'UNKNOWN')+' · '+launchDataLabel(m)"),
+  'focus exposes actual snapshot age and status provenance, not local poll time');
+ok(index.includes('SOURCE-PUBLISHED T-0 · STATUS-GATED MODEL'),
   'focus preserves the source/model truth boundary');
 ok(index.includes('@media (max-height:450px) and (orientation:landscape)') &&
    index.includes('.live-focus pre.screen{font-size:clamp(5px,1.7vh,7px)'),

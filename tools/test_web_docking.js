@@ -28,7 +28,9 @@ function equal(actual, expected, label) {
 
 new Function(gameScript[1]);
 checks += 1;
-equal(gameScript[1], prototypeScript[1], 'production and approved prototype use identical game logic');
+const measurementHook="    if(typeof window.spacecatEngagement==='function')window.spacecatEngagement('game_started');\n";
+equal(gameScript[1].replace(measurementHook,''), prototypeScript[1],
+  'production keeps the approved game logic; only the anonymous start hook differs');
 ok(gameHtml.includes('<meta name="robots" content="noindex,follow">'), 'hidden game is excluded from search results');
 ok(gameHtml.includes('<link rel="canonical" href="https://spacecat.watch/games/docking">'), 'game has a stable canonical URL');
 ok(gameHtml.includes('href="/">[RETURN TO SPACE CAT TERMINAL]</a>'), 'game offers an explicit terminal return path');

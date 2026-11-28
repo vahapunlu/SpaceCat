@@ -2,7 +2,7 @@
 
 Statik arayüz: `index.html` + `launch.mp3` (sfx) + `og.png` (sosyal kart) +
 `icon.svg`/`icon-512.png` (favicon). `web/_worker.js`, güvenlik başlıkları, rota
-metadatası, RocketLaunch.Live crosscheck/standby kasası ve NASA/JPL CNEOS edge
+metadatası, RocketLaunch.Live primary kasası ve NASA/JPL CNEOS edge
 adapterleri için kullanılır.
 Build ve framework yok.
 
@@ -11,15 +11,51 @@ Meta etiketleri, canonical URL ve `share` komutu bu domain'e göre ayarlı.
 OG kartın kaynağı scratchpad'te üretildi; yeniden üretmek için: 1200×630 HTML → headless Chrome `--screenshot`.
 
 ## Özellikler
+- `listen iss`: gerçek SatNOGS #3589954 / KS1G ISS kaydı, terminal içi ASCII
+  ses spektrogramı ve waveform. Canlı değil; CC BY-SA 4.0 kaynakları görünür.
+  Keşif: `/observatory/radio/recordings`; bağımsız adres `/listening/`.
+  `listen voyager1` gibi hedefler ayrı, açıkça sentetik eğitim alıcısıdır.
+- Açılıştaki `[START.HERE]` bağlantısı mevcut üç keşif rotasını açar; `next`, `iss`
+  ve `tree /library` dokunarak aynı parser üzerinden çalışır. Komutlar çevrilmez,
+  bağlantının erişilebilir açıklaması sekiz dilde sunulur.
+- Kimliksiz bölüm toplamları `engagement.js` → `/api/engagement` üzerinden Pages
+  Analytics Engine `ENGAGEMENT` bağlamasına (`spacecat_engagement`) yazılır. Yalnız
+  sabit beş kategori/sürüm/sayaç kaydedilir; kimlik, komut metni, URL, konum yoktur.
+  DNT/GPC açıkken kapalıdır. Her kategori sayfa başına bir kez sayılır; ziyaretçi
+  veya oturum tekilleştirmez. Veri üç ay saklanır. Yerel/preview hostlar veri göndermez.
+  `node tools/read_web_analytics.js --engagement --json` ziyaret ve bölüm toplamlarını
+  birlikte okur (ölçüm başlangıcı 2 Kasım 2026). Ücretsiz Analytics Engine kotası
+  kullanılır; ücretli plan/abonelik açılmaz. Binding yalnız production'da tanımlıdır.
 - CRT/DOS terminal estetiği (scanline, fosfor yeşili, yazılabilir komut satırı)
-- **Canlı veri:** Launch Library 2 v2.3 primary kaynaktır (30 dk tarayıcı cache; canlı
-  takipte 10 dk yeniden kontrol). Premium RocketLaunch.Live aynı görevin T-0'ını
-  crosscheck eder; LL2 kesilirse `/api/launches/upcoming?schema=2` üzerinden standby olur.
-  Premium yanıt 5 dakika edge cache'de tutulur.
-- `crosscheck [n]` — LL2 ve RocketLaunch.Live T-0 saatini açıkça karşılaştırır; iki
-  dakikaya kadar `SOURCE LOCK`, daha büyük farkta `SCHEDULE DIVERGENCE` verir.
+- **Canlı veri:** RocketLaunch.Live'ın ücretsiz `launches/next/5` akışı ana schedule/T-0 kaynağıdır ve
+  same-origin `/api/launches/upcoming?schema=3` kasasından gelir. Launch Library 2,
+  T-0 doğrulaması ile eksik koordinat, yörünge, olasılık, timeline ve webcast alanlarını
+  tamamlar; RLL kesilirse açıkça `LL2 FALLBACK` olur. RLL listesinde bulunmayan
+  güncel ve kimliği belirli LL2 kayıtları webde `LL2 ONLY · SINGLE SOURCE` ile
+  gösterilebilir; yakın saatli belirsiz eşleşmeler tahmin edilmez. Ek sorgu yoktur.
+  Botta bu genişleme yoktur, LL2 kapalı kalır. RLL edge cache'i T-0 uzaklığına göre
+  5/10/30 dk, cihaz cache'i 10 dk; LL2 cihaz cache'i canlı pencerede 6 dk, normalde 30 dk,
+  kesintide son sağlam veri için en fazla 6 saattir. LL2'nin IP bazlı ücretsiz kotasını
+  bütün ziyaretçiler için tek Cloudflare çıkışında birleştirmemek amacıyla doğrulama
+  tarayıcıdan doğrudan ve zaman aşımı sınırıyla çalışır. RLL ilk ekranı bekletmez; geç gelen
+  LL2 teyidi aynı görev kartını olay tabanlı olarak günceller.
+- `crosscheck [n]` — RocketLaunch.Live ve LL2 T-0 saatini kimliği eşleşmiş görevlerde
+  karşılaştırır; iki dakikaya kadar `T-0 MATCH`, daha büyük farkta `SCHEDULE DIVERGENCE`
+  verir. Bu telemetri doğrulaması değildir. Hero/focus snapshot yaşını gösterir;
+  stale eşleşme amber `CACHED` olur. LL2 429'da kanallar ortak Retry-After bekler.
 - `stream [n]` — iki kaynaktaki güvenli YouTube/X/Bilibili webcast sinyalini birleştirir.
   Embed veya autoplay yoktur; resmî yayın yalnız kullanıcı tıklamasıyla açılır.
+- `install` ve ana açılışın `ACCESS` satırı dört mağaza hedefini ayırır: ücretsiz,
+  reklamsız Android/iPhone telefon uygulamaları ile tek seferlik ücretli Wear OS/
+  Apple Watch uygulamaları. Eski `/app` QR yönlendirmesi Wear OS'a bağlı kalır;
+  `install` çıktısı QR'ın hangi uygulamaya ait olduğunu açıkça belirtir.
+- `recent` ve `events` yalnız kullanıcı komutuyla LL2'ye gider; tekrar istekleri azaltmak için
+  sırasıyla 6 ve 12 saat cihazda tutulur. Ham/eski cache biçimleri normalize edilir;
+  kesinti yedeği en fazla 7 gün ve tarihli CACHED etiketiyle sunulur. Açılış trafiği üretmezler.
+- İsteğe bağlı crew manifesti, LL2'nin büyük iç içe yanıtını tarayıcıya proxy'lemez.
+  `/api/launches/crew?schema=2` edge'de en fazla 12 küçük kayda normalize edilir ve 12 saat
+  cache'lenir. LL2 rate-limit/ağ/şema hatasında dated `crew-snapshot.json` otomatik olarak
+  `FALLBACK` etiketiyle sunulur; tarayıcı crew isteğini doğrudan LL2'ye göndermez.
 - **Uzay hava durumu:** NOAA SWPC'nin anahtarsız planetary K-index verisi (`solar`; 15 dk tarayıcı cache ve son iyi veri fallback'i)
 - **Yaşayan pad havası:** Ana hero, koordinatı ve 16 günlük saatlik forecast penceresi olan
   gerçek sıradaki görev için Open-Meteo'dan T-0'a en yakın saati seçer. Açık hava imza
@@ -69,13 +105,14 @@ OG kartın kaynağı scratchpad'te üretildi; yeniden üretmek için: 1200×630 
 - `sudo launch [n]` — 30 saniyelik ASCII fırlatma sineması (gerçek görev verisi, altı araç
   siluet sınıfı, UTC/koordinat tabanlı pad ışığı, cache'li güncel hava; ses: `launch.mp3`).
   Bitiş kartı açıkça terminal simülasyonu olduğunu söyler.
-- `track [n]` — **CANLI SENKRON**: ekran gerçek T-0'a kilitlenir; yalnız LL2 GO/in-flight
+- `track [n]` — **CANLI SENKRON**: ekran gerçek RLL T-0'a kilitlenir; yalnız kaynakça
+  teyit edilmiş GO/in-flight
   durumunda sembolik uçuş profili başlar. HOLD/TBD/SCRUB aracın pad'den ayrılmasını engeller.
   T-0 ve görev durumu `SOURCE`, görev timeline olayları `PLANNED`, yol/yükseklik/hız ise
   `MODEL` olarak görünür biçimde ayrılır.
-  LL2 10 dk'da bir tazelenir; retarget yeni T-0'a kilitlenir. Başarı/başarısızlık yalnız LL2
-  sonucu teyit ederse gösterilir. RocketLaunch.Live standby görevleri `TBC` kalır; gerçek
-  saat ve programı korur fakat roketi otomatik olarak pad'den kaldırmaz.
+  kaynaklar adaptif yenilenir; retarget yeni T-0'a kilitlenir. Başarı/başarısızlık yalnız
+  kaynak sonucu teyit ederse gösterilir. LL2 yoksa RLL'nin belirsiz `TBC` durumu roketi
+  otomatik olarak pad'den kaldırmaz; RLL yoksa LL2 fallback açıkça etiketlenir.
 - `focus [n]` — aynı `track` motorunu API/polling çoğaltmadan tam viewport Mission Focus
   kabuğunda açar. Büyük gerçek T-0, ASCII sahne, kaynak durumu ve doğruluk şeridi dışında
   terminali susturur; ESC veya 48 px `[EXIT]` ile temiz kapanır. Native fullscreen yalnız
@@ -83,6 +120,18 @@ OG kartın kaynağı scratchpad'te üretildi; yeniden üretmek için: 1200×630 
   açıldığında otomatik olarak viewport üstüne hizalanır.
 - `signal` — UTC gününe göre deterministik derin uzay mesajı; sunucu ve editoryal bakım gerektirmez
 - Gerçek sanal dosya sistemi: `pwd`, `cd`, `ls -a`, `tree`, `cat`, `grep`, `strings`, `xxd`, `man`
+- `cat START.HERE` — ilk ziyaretçiye zorunlu eğitim açmadan üç kısa rota verir: gerçek
+  fırlatma, gökyüzü ve arşiv. Dosyadaki güvenli ilk adımlar telefonda dokunulabilir.
+- `cat /ops/SHIFT.LOG` — mevcut görev, yayımlanan T-0, veri yaşı ve bu cihazdaki son
+  vardiyadan beri değişiklik. Yeni API veya kullanıcı hesabı yoktur; eski veri `CACHED`
+  olarak gösterilir.
+- `/observatory/scale/SCALE.EXE` ve `scale 1|2|3` — NASA kaynaklı sabit referansları
+  üç ayrı, mobilde okunur mesafe şeridinde karşılaştırır. Ölçek her sahnede sıfırlanır;
+  canlı gezegen konumu veya telemetri iddiası yoktur.
+- Yeni paylaşılan RLL görev linkleri kaynak slug'ını da taşır. Pages Worker aynı ücretsiz
+  listede slug ve ID eşleşmesini doğrular; listeden çıkan görev için başka bir uçuşu
+  göstermez ve ücretli arşiv API'sini çağırmaz. Arşiv görünümü canlı sayaç değildir. Eski, yalnız ID
+  taşıyan linkler sağlayıcının çalışmayan `id` filtresinden tahminle kurtarılmaz.
 - Sentinel shell: standart Unix keşif/yetki/ağ komutlarına gerçekçi fakat tamamen simüle
   yanıtlar verir. Olaylar yalnız cihazda, en fazla 40 kayıtla `/var/log/auth.log` ve
   `/proc/security` altında yaşar; gerçek shell, soket, tarama veya dosya mutasyonu yoktur.
@@ -92,6 +141,23 @@ OG kartın kaynağı scratchpad'te üretildi; yeniden üretmek için: 1200×630 
   gerçek araçlarda kontrol yetkisi yoktur. Yalnız hayalî `SC-FELICETTE-1`, son 20 paketle
   sınırlı cihaz-yerel eğitim kuyruğuna yazılabilir; gecikme modeli mevcut Earth–Mars
   menzilini kullanır. RF, kontrol veya telemetry endpoint’i bulunmaz.
+- **Deep Space Listener:** `/observatory/relay/README.TXT` ve `/dev/dsn` içinden keşfedilen
+  `listen voyager1|voyager2|newhorizons`, mevcut altı saatlik Horizons cache zincirini
+  yeniden kullanır. Gerçek Dünya mesafesi, menzil hızı ve tek yönlü ışık süresini; cihazda
+  üretilen parazit, waterfall, anten ve isteğe bağlı sentetik sesle birleştirir. RF kilidi,
+  ses ve görsel açıkça sentetiktir; canlı radyo veya uzay aracı telemetrisi iddia edilmez.
+- **Orbital Graveyard:** `/var/orbits/decayed`, NASA/JPL/GSFC ve ESA kaynaklı beş doğrulanmış
+  tarihî yeniden giriş kaydını normal dosyalar olarak sunar. `graveyard [key]` küçülen yörünge,
+  atmosfer arayüzü ve sinyal kaybını ASCII olarak oynatır; yol ve irtifa açıkça sembolik yerel
+  modeldir. Varsayılan kayıt UTC gününe göre döner; API, cron veya editoryal bakım gerekmez.
+- **SC-VESA Analysis Adapter:** `/observatory/vga` içindeki `ORBITMAP.EXE`, `SIGNAL.EXE`
+  ve `REENTRY.EXE`, terminalden açılan 640×400 VGA analiz enstrümanlarıdır. ORBITMAP mevcut
+  RLL-primary görev kaydını kullanır; görev/pad alanları kaynak, uçuş yolu yerel model olarak
+  ayrılır. SIGNAL yalnız kullanıcı açınca mevcut same-origin JPL Horizons adaptörünü çağırır;
+  ephemeris gerçektir, RF/spectrum/ses sentetiktir. REENTRY doğrulanmış tarihî kayıtları
+  elle taranan sembolik bir modelle gösterir. Telefonlarda masaüstünün küçültülmüş hâli değil,
+  ayrı 400×500 portrait kompozisyonu ve kısa-landscape düzeni kullanılır. Yeni API, cron,
+  storage veya arka plan polling'i yoktur; `ESC` grafik adaptöründen terminale döner.
 - Açık mühendislik kütüphanesi: kökte görünen `/library`, on resmi NASA/NTRS PDF kaydını
   `engineering/{launch-vehicles,propulsion,guidance-navigation-control,structures-materials}`
   raflarında sunar. Klasör ve dosya yolları merkezi kataloğun `collection/shelf/name`
@@ -133,7 +199,7 @@ OG kartın kaynağı scratchpad'te üretildi; yeniden üretmek için: 1200×630 
   ortak `SC GAME SYSTEM` intro/GAME OVER kabini ve varsayılan açık görünen, ilk Begin
   Approach jestiyle başlayan 11 yerel SC Station anonsu. İsteyen uçuş öncesinde kapatabilir;
   ağ/API, hesap ve global skor yoktur.
-- Autonomous Watchstander: mevcut LL2 primary mission, yerel saat ve varsa taze NOAA
+- Autonomous Watchstander: mevcut RLL primary mission, LL2 doğrulaması, yerel saat ve varsa taze NOAA
   cache'inden prompt altı koşullu direktif ile `/proc/watch` üretir; yeni istek veya timer yok
 - Sosyal relay: `/home/visitor/social.links` ile `social`, `x`, `instagram` komutları (`@spacecatwatch`)
 - `next`, `iss`, `wire`, `felicette`, `help` … komutları
@@ -146,14 +212,9 @@ OG kartın kaynağı scratchpad'te üretildi; yeniden üretmek için: 1200×630 
 2. `web/` klasörünü sürükle-bırak → deploy. (Ya da repo bağla; build command boş, output dir `web`.)
 3. İstersen custom domain bağla (ör. spacecat.app).
 
-Premium standby secret'ı ilk kurulumda:
-
-```bash
-CLOUDFLARE_API_TOKEN=$(cat keystore/cloudflare_pages_token.txt) \
-CLOUDFLARE_ACCOUNT_ID=$(cat keystore/cloudflare_account_id.txt) \
-npx wrangler pages secret put ROCKETLAUNCH_API_KEY \
-  --project-name spacecat < keystore/rocketlaunch_live_api_key.txt
-```
+1 Kasım 2026 itibarıyla fırlatma akışı ücretsizdir; `ROCKETLAUNCH_API_KEY`
+gerektirmez. Mevcut secret saklı kalabilir ama hiçbir veri isteğinde kullanılmaz.
+Ücretsiz kapsam sıradaki beş fırlatmadır; geçmiş görevlerin slug ile özel sorgusu yoktur.
 
 Deploy:
 
@@ -189,12 +250,16 @@ node tools/test_web_docking.js
 node tools/test_web_watchstander.js
 node tools/test_web_rll.js
 node tools/test_web_signal.js
+node tools/test_web_deepspace_graveyard.js
+node tools/test_web_vga.js
 node tools/test_web_cneos.js
 node tools/test_web_exoplanet.js
 node tools/test_web_horizons.js
 node tools/test_web_satnogs.js
 node tools/test_web_cosmos.js
 node tools/test_web_pingpong.js
+node tools/test_web_discovery_shift_scale.js
+node tools/test_web_mission_archive.js
 ```
 
 SEO/discovery dağıtım akışı:
@@ -207,3 +272,7 @@ node tools/submit_indexnow.js
 
 Google Search Console hesap adımı ve ölçüm ritmi:
 `docs/SEARCH_DISCOVERY_RUNBOOK.md`.
+
+`robots.txt`, public olmayan browser-only DOS mount'larını (`/home`, `/missions`,
+`/observatory`, `/proc` vb.) crawler kuyruğundan çıkarır. Bunlar gerçek web rotaları değil,
+terminal içindeki sanal dosya yollarıdır; canonical girişler ve sitemap açık kalır.

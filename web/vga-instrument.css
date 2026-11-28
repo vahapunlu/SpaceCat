@@ -1,0 +1,46 @@
+.sc-vga-stage{
+  position:fixed;z-index:65;inset:0 0 var(--dock-space) 0;overflow:auto;
+  padding:calc(8px + env(safe-area-inset-top,0px))
+    calc(10px + env(safe-area-inset-right,0px)) 10px
+    calc(10px + env(safe-area-inset-left,0px));
+  background:radial-gradient(85% 70% at 50% 12%,#10203a 0%,#040711 58%,#010207 100%);
+  color:var(--green);text-shadow:none;white-space:normal;word-break:normal
+}
+.sc-vga-inner{width:min(1120px,100%);min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center}
+.sc-vga-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 7px}
+.sc-vga-eyebrow{color:#8290a8;font-size:9px;letter-spacing:.16em}
+.sc-vga-title{color:var(--green);font-size:clamp(17px,3vw,28px);font-weight:700;letter-spacing:.06em;text-shadow:0 0 12px rgba(0,230,138,.42)}
+.sc-vga-mode{color:var(--amber);font-size:9px;text-align:right;white-space:nowrap}
+.sc-vga-monitor{padding:7px;border:1px solid #26344e;border-radius:6px;background:linear-gradient(145deg,#111827,#050810 58%,#0c111d);box-shadow:0 18px 60px rgba(0,0,0,.68),0 0 0 1px rgba(255,255,255,.025) inset}
+.sc-vga-monitor-label{margin:0 0 5px 2px;color:#71809a;font-size:8px;letter-spacing:.13em}
+.sc-vga-screen{position:relative;overflow:hidden;border:2px solid #101827;border-radius:3px;background:#000;box-shadow:0 0 50px rgba(17,109,170,.2) inset}
+.sc-vga-screen::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.19;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.3) 2px 3px),radial-gradient(ellipse at center,transparent 65%,rgba(0,0,0,.37) 100%)}
+.sc-vga-canvas{display:block;width:100%;height:auto;margin:auto;background:#000;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation}
+.sc-vga-foot{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:5px;color:#71809a;font-size:8px}
+.sc-vga-power{display:inline-flex;align-items:center;gap:6px}.sc-vga-led{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.sc-vga-source{text-align:center}.sc-vga-readout{color:#39d9ff;text-align:right}
+.sc-vga-controls{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:7px}
+.sc-vga-controls button{appearance:none;-webkit-appearance:none;min-height:50px;padding:6px 3px;border:1px solid #31415d;border-radius:3px;background:linear-gradient(#0c1320,#070b13);color:#9aabc2;font:9px/1.2 var(--mono);letter-spacing:.02em;cursor:pointer;touch-action:manipulation;text-shadow:none}
+.sc-vga-controls button b{display:block;color:var(--amber);font-weight:500;margin-bottom:2px;white-space:nowrap}
+.sc-vga-controls button:hover,.sc-vga-controls button:focus-visible{outline:none;border-color:var(--green);color:#d6ffe9;box-shadow:0 0 12px rgba(0,230,138,.12)}
+.sc-vga-controls button.active{background:#062319;border-color:var(--green);color:var(--green);box-shadow:0 0 15px rgba(0,230,138,.18) inset}
+.sc-vga-controls button.active b{color:#fff}.sc-vga-controls button[data-vga-action="exit"]{border-color:#704936}
+.sc-vga-brief{display:grid;grid-template-columns:1fr auto;gap:14px;margin-top:7px;padding:7px 10px;border-left:2px solid var(--amber);background:rgba(255,184,108,.035);font-size:9px}
+.sc-vga-copy{color:#8c9ab0}.sc-vga-truth{color:#65738a;text-align:right;white-space:nowrap}
+@media(max-width:860px){.sc-vga-controls{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){
+  .sc-vga-stage{padding:calc(4px + env(safe-area-inset-top,0px)) 5px 5px}
+  .sc-vga-inner{justify-content:flex-start}.sc-vga-head{align-items:start;margin-bottom:4px}
+  .sc-vga-title{font-size:16px}.sc-vga-eyebrow{font-size:7px}.sc-vga-mode{font-size:7px}
+  .sc-vga-monitor{padding:4px}.sc-vga-monitor-label{font-size:6.5px;margin-bottom:3px}
+  .sc-vga-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .sc-vga-controls button{min-height:52px;font-size:8.5px}.sc-vga-foot{grid-template-columns:auto 1fr;font-size:7px}.sc-vga-source{display:none}
+  .sc-vga-brief{grid-template-columns:1fr;gap:3px;font-size:8px}.sc-vga-truth{text-align:left;white-space:normal}
+}
+@media(max-width:600px) and (orientation:landscape){
+  .sc-vga-head,.sc-vga-brief{display:none}.sc-vga-stage{padding-top:2px}
+  .sc-vga-inner{width:min(100%,900px)}.sc-vga-monitor-label,.sc-vga-foot{display:none}
+  .sc-vga-controls{grid-template-columns:repeat(8,minmax(0,1fr));margin-top:3px}
+  .sc-vga-controls button{min-height:42px;font-size:7px;padding:3px 1px}
+}
+@media(prefers-reduced-motion:reduce){.sc-vga-screen::after{opacity:.1}}

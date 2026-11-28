@@ -44,7 +44,7 @@ ok(source.includes("path==='/var/log/.maintenance'"), 'maintenance breadcrumb ha
 ok(source.includes('no packets leave this device'), 'tracert discloses local simulation');
 ok(source.includes('No network probe was performed.'), 'nmap discloses local simulation');
 ok(/\n\s*home:function\(\)\{returnHome\(\);return null;\}/.test(commands), 'home command is registered');
-ok(help.includes("helpTokens('MISC',['home','lang','logbook','copy','felicette','share','history','clear'])"),
+ok(source.includes("helpTokens('RECOVERY',['home','clear'])"),
   'home is visible in the responsive main help');
 ok(source.includes("state.cwd='/home/visitor';"), 'home restores the visitor working directory');
 ok(source.includes("history.replaceState(null,'',HOME_PATH)"), 'home restores the active locale root URL');

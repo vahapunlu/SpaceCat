@@ -9,6 +9,7 @@
 <link rel="canonical" href="https://spacecat.watch/games/docking">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
 <title>SPACE CAT :: Orbital Rendezvous Lab</title>
+<script src="/engagement.js" defer></script>
 <style>
   :root{
     --green:#00E68A;--amber:#FFB86C;--red:#FF5C57;--grey:#9AA5B1;
@@ -377,6 +378,7 @@
   }
   function begin(){
     if(state.done){reset();}
+    if(typeof window.spacecatEngagement==='function')window.spacecatEngagement('game_started');
     state.started=true;state.paused=false;startButton.disabled=true;
     buttons.forEach(function(b){b.disabled=false;});
     pauseButton.disabled=false;profileButton.disabled=true;pauseButton.textContent='[PAUSE]';last=performance.now();

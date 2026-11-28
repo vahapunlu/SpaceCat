@@ -1,51 +1,135 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://spacecat.watch/</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-08-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spacecat.watch/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://spacecat.watch/tr" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://spacecat.watch/es" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://spacecat.watch/fr" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://spacecat.watch/ja" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://spacecat.watch/de" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://spacecat.watch/ru" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://spacecat.watch/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spacecat.watch/" />
   </url>
   <url>
     <loc>https://spacecat.watch/tr</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-08-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spacecat.watch/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://spacecat.watch/tr" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://spacecat.watch/es" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://spacecat.watch/fr" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://spacecat.watch/ja" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://spacecat.watch/de" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://spacecat.watch/ru" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://spacecat.watch/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spacecat.watch/" />
   </url>
   <url>
     <loc>https://spacecat.watch/es</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-08-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spacecat.watch/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://spacecat.watch/tr" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://spacecat.watch/es" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://spacecat.watch/fr" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://spacecat.watch/ja" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://spacecat.watch/de" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://spacecat.watch/ru" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://spacecat.watch/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spacecat.watch/" />
   </url>
   <url>
     <loc>https://spacecat.watch/fr</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-08-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spacecat.watch/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://spacecat.watch/tr" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://spacecat.watch/es" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://spacecat.watch/fr" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://spacecat.watch/ja" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://spacecat.watch/de" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://spacecat.watch/ru" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://spacecat.watch/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spacecat.watch/" />
   </url>
   <url>
     <loc>https://spacecat.watch/ja</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-08-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spacecat.watch/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://spacecat.watch/tr" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://spacecat.watch/es" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://spacecat.watch/fr" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://spacecat.watch/ja" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://spacecat.watch/de" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://spacecat.watch/ru" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://spacecat.watch/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spacecat.watch/" />
   </url>
   <url>
     <loc>https://spacecat.watch/de</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-08-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spacecat.watch/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://spacecat.watch/tr" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://spacecat.watch/es" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://spacecat.watch/fr" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://spacecat.watch/ja" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://spacecat.watch/de" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://spacecat.watch/ru" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://spacecat.watch/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spacecat.watch/" />
+  </url>
+  <url>
+    <loc>https://spacecat.watch/ru</loc>
+    <lastmod>2026-08-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spacecat.watch/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://spacecat.watch/tr" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://spacecat.watch/es" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://spacecat.watch/fr" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://spacecat.watch/ja" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://spacecat.watch/de" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://spacecat.watch/ru" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://spacecat.watch/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spacecat.watch/" />
+  </url>
+  <url>
+    <loc>https://spacecat.watch/zh</loc>
+    <lastmod>2026-08-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spacecat.watch/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://spacecat.watch/tr" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://spacecat.watch/es" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://spacecat.watch/fr" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://spacecat.watch/ja" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://spacecat.watch/de" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://spacecat.watch/ru" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://spacecat.watch/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spacecat.watch/" />
   </url>
   <url>
     <loc>https://spacecat.watch/live</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>https://spacecat.watch/launch</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>https://spacecat.watch/iss</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>https://spacecat.watch/solar</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>https://spacecat.watch/felicette</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>https://spacecat.watch/privacy</loc>
     <lastmod>2026-07-31</lastmod>
+  </url>
+  <url>
+    <loc>https://spacecat.watch/support</loc>
+    <lastmod>2026-08-27</lastmod>
   </url>
 </urlset>

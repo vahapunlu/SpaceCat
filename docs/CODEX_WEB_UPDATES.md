@@ -1,5 +1,120 @@
 # SPACE CAT — Codex Web Güncellemeleri
 
+## 2026-11-28 — CODEX · Bağımsız inceleme: sonuç doğruluğu ve görev kimliği
+
+Yayın durumu: **web ve bot production'da doğrulandı**.
+
+- Web: `https://49334106.spacecat.pages.dev` → `https://spacecat.watch`.
+  Önceki dağıtım (geri dönüş): `03862238-fa94-4e56-8e78-d57d06de4ebc`.
+- Bot sürümü: `edc96fce-12b4-4c35-95ca-f0c06f7fba86`.
+  Önceki sürüm: `99fb3128-1e77-4b45-8eac-45cff5358c7d`.
+  Canlı dry-run HTTP 200; boş sonuçlar TBC, LL2 kapalı; test X gönderisi yok.
+  Mevcut 15 dakikalık cron korundu. Yeni ücretli servis eklenmedi.
+
+- Worker artık yalnız açık sayısal 0..3 sonuçlarını kabul eder; null, undefined,
+  boş/whitespace metin, boolean, dizi/nesne, geçersiz sayılar TBC/sourceResult:null.
+  Gerçek sonuç kodlarının anlamı korunur. Edge public-v2, mission normalizer=2,
+  browser sc_rll_v5 ve bot rll:primary:v4 eski yanlış snapshot'ları devre dışı bırakır.
+- Bot: TBD/TBC/unknown/unnamed adları kaynak ID'siyle ayrılır; mevcut anlamlı
+  görev adlarının zincir anahtarları korunur. LL2_VERIFY_ENABLED=false değişmedi.
+- sudo launch numarasız hero kimliğine, numaralıysa son görünen board kimliğine
+  bağlanır. Görev kaybolduysa başka görev uçurulmaz. Track poll, ID varken ada
+  düşmez. Çıkıştan sonra gelen acquisition/poll yanıtları sahne oluşturmaz.
+- Web: zaten alınan LL2 snapshot'ından yalnız güncel, ID'li ve belirsiz aynı-görev
+  adayı olmayan kayıtlar LL2 ONLY/SINGLE SOURCE olarak eklenir. Aynı isim, eşleşen
+  kimlik ve yakın saatli anonim/aynı-ajans olasılığı yinelenmez. Ek API isteği yok.
+  LC-9/9A gibi pad alias'ları tahmin edilmez; bu tür belirsiz görevlerin GO'ya
+  otomatik yükselmemesi bilinçli sınırdır. Botun kaynak mimarisi genişletilmedi.
+- Birleşik katalog tek yerde önceliklendirilir; geç kalan eski verification
+  nesli daha yeni snapshot'ı ezemez. Pano kaynağı karışık olduğunda ikisini yazar;
+  sonraki görevler UPCOMING etiketi kullanır.
+- EN dock ve yedi çevirinin track/focus metinleri kaynak takibi ve sembolik uçuş
+  sözleşmesine getirildi. Help/track/sudo launch dock çipleri semantik düğmeler;
+  mobilde 44px, allowlist üzerinden doğrudan çalışır. Konum/bildirim izin akışları
+  otomatikleştirilmedi. clear, hero interval/poll/listener kaynaklarını kaldırır.
+- Inline track mobilde 42 sütun portre kadrajı, ayrı görev adı ve okunaklı font
+  kullanır; focus ile aynı simülasyondur, ek veri/ses/animasyon motoru yok.
+- Test: yeni `tools/test_web_result_identity.js` üretim normalizer/selection/
+  katalog fonksiyonlarını çalıştıran 265 kontrol içerir. Eski paralel görev
+  testine yeni lifecycle resource stub'ı eklendi. **49/49 web-bot test dosyası
+  geçti.** Yerel Chromium: sekiz dil 320px help taşmasız,
+  dock görünür; help tıklaması klavye odağına geçmeden çıktı verdi; track portre,
+  ESC/clear/home ve 1366x768 açılış kontrol edildi. Canlıda sekiz dil HTTP 200;
+  375px'te sudo launch hero ile aynı USSF-380 görevini açtı, next panosu LL2-only
+  Cygnus dahil 10 kayıt gösterdi; 390px track taşmasız, prompt görünür.
+  Geçici tarayıcı viewport ayarı geri alındı. Fiziksel cihaz testi yok.
+
+### Takip / sınırlar
+
+- Salt okunur KV incelemesi geçmişte iki failure bildirimi teslim edildiğini
+  gösteriyor: TBD 26 Kasım 09:45Z (`2125888624927604761`), Progress MS-36
+  24 Kasım 10:15Z (`2125171394308640862`). Bu kayıtlar gönderimi kanıtlar;
+  gerçek uçuş sonucu veya hatanın sebebini tek başına kanıtlamaz. Bu oturumda
+  geçmiş sosyal gönderiler silinmedi/düzeltilmedi; bağımsız sonuç teyidi gerekir.
+- LL2 çağrı bütçesi/load testi, fiziksel cihaz/ekran okuyucu testi ve bütün
+  kaynakların kapsamını genişletme bu hotfix'in kabul iddiasına dahil değil.
+- Git kontrol noktası kapsamı: web/bot, web-bot testleri ve bu iki durum
+  dokümanı. Bu kapsam önceki aylardan kalan üretim değişikliklerini de içerir;
+  tamamı bu oturumda yazılmış değildir. Telefon/saat/diğer mevcut kullanıcı
+  değişiklikleri bu kontrol noktasına alınmaz. Dal: `codex/review-hardening-2026-11-28`.
+
+
+## 2026-11-26 — CODEX · TERELLA keşif komutu (yayında)
+
+- Yayın: **https://03862238.spacecat.pages.dev** (production/main).
+  Önceki dağıtım: `5c762b2b-21c1-47d1-a6ad-c3abe340330c`.
+  36 dosya zaten aynı, yedi yeni dosya yüklendi. Ana HTML'nin canlıdan farkı
+  TERELLA entegrasyonu; gizlilik sayfasının farkı yalnız CF e-posta maskelemesiydi.
+- Son kullanıcı isteğiyle `news-orbit-1080-v1.mp4` gerçek TERELLA sahnesinden
+  720px / 24fps / 24sn / sessiz ~1,9MB video üretildi. Veri anı
+  `2026-09-18T11:01:50.209Z`; deprem, haber tonu/etkinliği, sıcak noktalar,
+  aurora, ISS yörüngesi ve planlı fırlatma işaretleri. Tarihli kayıt; canlı değil.
+  Sekiz dilde açıklama ve açılır kaynak/yorumlama notu, GDELT atıf bağlantısı var.
+  Ülke rengi tehlike seviyesi olarak sunulmaz. Web uygulamasını içermez.
+- Sekiz dil 1280×900 ve 375×812 tarayıcı görünümünde doğrulandı; yatay taşma yok.
+  44 web testi geçti. Canlıda sekiz dil 200; JS/CSS/video/poster yerelle birebir,
+  video Range 206. Komut öncesi TERELLA sahnesi/stili yok; komut sonrası gerçek
+  oynatma saati ilerledi, duraklatma durdu, home sahneyi kaldırdı/prompt açık kaldı.
+  iOS ve Android mağaza sayfaları 200 ve doğru Terella: Living Earth başlığı verdi.
+  İngilizce kök sayfa varsayılanı doğrulandı. Fiziksel cihaz testi yapılmadı.
+
+- Kullanıcı kararıyla ana sayfadaki tanıtım köşesi yerine `terella` komutu.
+  Ana açılış görünümü değişmedi; `help`, `help space`, `help all` ve TAB ile keşif.
+- Gerçek TERELLA küresinin sessiz kaydı; canlı veri iddiası yok. Sekiz dilde
+  kısa tanıtım, ücretli mobil uygulama açıklaması ve doğrudan iOS/Android linkleri.
+  Bitmemiş web uygulamasına bağlantı, satın alma akışı, yeni analitik veya API yok.
+- Modül/CSS komutla, video görünürken yüklenir. Azaltılmış hareket/veri tasarrufu,
+  duraklatma, arka plan, görünürlük, medya hatası ve geciken import temizliği var.
+  ESC, home veya sonraki komut kaynakları serbest bırakır; prompt kilitlenmez.
+- 44 web test dosyası geçti; tarayıcıda gerçek terminalde video ve mobil 375px
+  yatay taşma kontrolü yapıldı. Fiziksel cihaz testi yapılmadı. Yerel önizleme:
+  `http://127.0.0.1:8903/` → `terella`. İlk yerel aşamanın ardından yukarıdaki
+  Cloudflare üretim yayını tamamlandı. Canlıda `terella` yazılarak açılır.
+
+
+## 2026-09-27 — BLACKBOX.EXE yerel prototipi (yayında değil)
+
+- Reddit'te topluluktan gerçek CSV beklerken CATS EuRoC 2023 ve Aerospace
+  Team Graz açık uçuş kayıtları araştırıldı. OpenRocket CSV'sinin simülasyon
+  olduğu ayrı tutuldu; kapsamlı FusionSpace Debrief görüldüğü için hedef
+  tam mühendislik paketi değil, şeffaf/öğretici SPACE CAT quicklook olarak
+  daraltıldı.
+- `prototypes/blackbox/` altında yalnız cihazda çalışan CSV okuma, açık
+  sütun/birim/kaynak/kayıt yolu doğrulaması, kalite uyarıları, ASCII irtifa grafiği ve
+  SHA-256/provenance içeren TXT rapor geliştirildi. Hiçbir dosya yüklenmiyor.
+- Ters zaman, yinelenen zaman damgası, örnekleme boşluğu, uçtaki/izole zirve
+  ve eksik satırlar ayrı raporlanıyor. Radyo paket kaybı, tam uçuş kapsamı ve
+  bilinmeyen ölçüm belirsizliği ayrıca açıklanıyor. En yüksek kayıtlı örnek
+  **doğrulanmış apogee olarak sunulmuyor**. NASA Student Launch, Altus Metrum
+  ve NIST kaynaklarının ilgili sınırları prototip notunda belgelendi; 19
+  otomatik kontrol geçti. CATS'in halka açık gerçek yer-istasyonu kaydı
+  dosyayı projeye kopyalamadan bellekte test edildi (5.810 satır; 4 ters zaman,
+  2.217 yinelenen zaman, 116 örnekleme boşluğu). ASTG CSV'si biçim olarak
+  okundu, fakat belgelenmemiş birimler yüzünden irtifa yorumu yapılmadı.
+- Canlı `web/` ve Cloudflare dağıtımı değiştirilmedi. Gerçek cihazlarda görsel
+  ve erişilebilirlik QA, farklı gerçek loggerlarla karşılaştırma ve örnek veri
+  lisansı kontrolü yayın kapılarıdır. Ayrıntı: `prototypes/blackbox/README.md`.
+
 > Sahip: Codex  
 > Başlangıç: 2026-07-30  
 > Kapsam: `spacecat.watch` üretim dayanıklılığı, keşfedilebilirlik, gizlilik ve erişilebilirlik.
@@ -724,9 +839,13 @@ nöbet tutmasını sağlamaktır.
   `Account Analytics Read`, yazma/deploy yetkisi yok.
 - Token kaynak ağacına veya düz metin dosyaya konmadı; macOS Anahtar Zinciri'nde
   `spacecat.cloudflare.analytics-read` servisi altında saklanıyor.
-- `node tools/read_web_analytics.js`, botsuz son 5 dakika, 24 saat ve 7 günlük ziyaret /
-  sayfa görüntüleme sayılarını Cloudflare GraphQL Analytics API'den okur.
+- `node tools/read_web_analytics.js`, botsuz son 5 dakika, 24 saat, 7 gün ve 30 günlük
+  ziyaret / sayfa görüntüleme sayılarını Cloudflare GraphQL Analytics API'den okur.
 - `node tools/read_web_analytics.js --json`, aynı sonucu otomasyonlara uygun JSON üretir.
+- `node tools/read_web_analytics.js --countries --json`, bot hariç 24 saat, 7 gün ve 30 günlük
+  ülke dağılımını ISO kodu, Türkçe ülke adı, ziyaret ve sayfa görüntüleme olarak verir. Ülke
+  grupları ana toplamdan ayrı sorgulanır; birleşik adaptive sorgunun toplamı örneklemesini
+  önler.
 - Son 5 dakika metriği yalnız “yakın zamanlı etkinlik” göstergesidir; mahremiyet odaklı
   Web Analytics kesin eşzamanlı kullanıcı/kişi takibi yapmaz.
 - Yeni istemci scripti, çerez, fingerprint, Durable Object veya ücretli servis eklenmedi.
@@ -1744,3 +1863,1034 @@ error/warning 0. ASCII art mobil genişliği artırmadı.
 **Maliyet:** Sıfır; mevcut anahtarsız Open-Meteo ve cihaz cache'i kullanılır.
 
 **Production:** `f76f012e` · `https://spacecat.watch` canlıdır.
+
+## Faz 21.17 · Russian + Simplified Chinese Discovery Layer — CODEX — 3 Ağustos 2026
+
+- `/ru` ve `/zh`, sırasıyla `ru` / `ru_RU` ve `zh-Hans` / `zh_CN` dil kimlikleriyle
+  canonical arama rotaları olarak eklendi. Root sayfa her iki alternatifi doğru `hreflang`
+  değerleriyle bildirir; Worker görünür statik içeriği, metadata'yı ve JSON-LD'yi yerelleştirir.
+- Terminalin özgün İngilizce operasyon dili çevrilmedi. Rusça ve Çince yalnız açıklama,
+  onboarding, help anlamı, ürün, güven, erişilebilirlik ve SEO katmanında bulunur.
+- İki yeni merkezi help kataloğu görünür 30 komutun tamamını kapsar. Dinamik hero durumları,
+  ana ekran, `about`, özellikler, install/price/contact ve ekran okuyucu sonucu da çevrildi.
+- `lang ru` / `lang zh`, mobilde sarılan `[RU]` / `[ZH]` bağlantıları ve locale-korumalı
+  `home` akışı eklendi. `zh-hans` ile `zh-cn` komut girdileri canonical `/zh`ye normalize olur.
+- `zh-Hans` açıklamalarına CJK'ye uygun strict line breaking uygulanır; terminal komutları,
+  ASCII art ve monospace geometrisi aynı kalır.
+
+**Doğrulama:** 27 paket toplam **1243 kontrol** başarılıdır. Gerçek Chrome'da 390×844
+Rusça/Çince, 320×700 Çince `help` ve iki dilde 320×700 landing kontrol edildi: yatay taşma
+0, Command Deck görünür, CJK/Rusça satırları okunur ve sekiz dil seçimi güvenle sarılır.
+
+**Maliyet:** Sıfır; yeni veri kaynağı, API anahtarı, Worker endpoint'i veya bakım görevi yoktur.
+
+**Production:** `5f07d543` · `https://5f07d543.spacecat.pages.dev` ·
+`https://spacecat.watch/ru` · `https://spacecat.watch/zh`. İki rota canlıda `HTTP 200`,
+trailing slash `301`; canonical, OG locale, JSON-LD language ve sitemap girdileri doğrudur.
+Production Chrome 390×844 `help` QA'sında 32 help satırı, yatay taşma 0, Command Deck
+viewport tabanında, console error 0 olarak ölçüldü.
+
+## Faz 21.18 · RLL Premium Primary / LL2 Verification + Enrichment — CODEX — 3 Ağustos 2026
+
+- Launch schedule authority, kullanıcıya açık sıraya koyma ve T-0 saati Premium
+  RocketLaunch.Live şema 3 Worker kasasına geçirildi. Anahtar yalnız Cloudflare secret'ta;
+  ham premium yanıt ve upstream adresi istemciye çıkmaz.
+- LL2 artık eşleşen görev için ikinci T-0, canlı durum ve zengin metadata sağlar. RLL objesi
+  primary olarak kalır; LL2 yalnız eksik koordinat/yörünge/olasılık/açıklama/pencere/
+  timeline/landing/webcast alanlarını doldurur. RLL yoksa açık LL2 fallback uygulanır.
+- Eşleşme önce normalize görev anahtarı, sonra tekil ±2 dakika T-0, son olarak ±20 dakika
+  içinde ajans/araç/pad kanıtı kullanır. Beş RLL kaydını kapsamak için LL2 verify penceresi
+  12 göreve çıkarıldı.
+- Pre-T-0 final-result guard, gelecekteki çelişkili RLL sonuçlarını uçuş gerçeğine çevirmeden
+  `TBC` tutar; ham sağlayıcı sonucu teşhis kanalında kalır. Kaynak belirsizliği hareket üretmez.
+- İstekler paraleldir. RLL sağlıklıysa LL2 için 2500 ms soft deadline vardır; geç LL2
+  cihaz cache'ini ve sonraki state'i tamamlar. RLL yoksa LL2 fallback tam beklenir.
+- RLL edge TTL'i T-0'a göre 300/600/1800 saniye, browser cache'i 10 dakika ve stale
+  toleransı 3 saattir. LL2 6/30 dakika adaptif, 6 saat last-known-good davranışını korur.
+- Bütün kaynak/authority metinleri, boot, hero, filesystem logs, Watchstander, terminal
+  yardım açıklamaları ve sekiz localized footer yeni sözleşmeye geçirildi.
+
+**Doğrulama:** Gerçek RLL + LL2 snapshot provasında 5/5 `SOURCE LOCK`, tüm delta'lar 0
+saniye ve zenginleşmiş görev alanları alındı. LL2 429, RLL 503 ve LL2 7 saniye gecikme
+senaryoları geçti; yavaş enrichment altında RLL 2.3 saniyede görünür oldu. 27 paket toplam
+**1265 kontrol** başarılıdır. 390×844 Chrome'da source-lock, Command Deck ve sıfır taşma/
+sıfır console error doğrulandı.
+
+**Maliyet:** Mevcut RLL Premium $3/ay; yeni Cloudflare ürünü, DB, KV, cron veya abonelik yok.
+
+**Production:** `7081a4c1` · `https://7081a4c1.spacecat.pages.dev` · schema 3 primary
+endpoint ve yeni terminal kaynak sözleşmesi canlıdır. Endpoint `HTTP 200`, 5 RLL görevi,
+`role: primary` ve adaptif 600 sn edge TTL verdi. Gerçek 390×844 Chrome akışında RLL/LL2
+ikisi de `HTTP 200`, Long March 8A enrichment, `SOURCE LOCK 2/2`, 1.8 sn kullanıcı çıktısı,
+sıfır taşma ve sıfır console error ölçüldü.
+
+## Faz 21.19 · Review Hardening / Cross-Platform Truth Gate — CODEX — 3 Ağustos 2026
+
+- Dış review raporu güncel repo üzerinde yeniden doğrulandı; yanlış pozitifler doğrudan
+  kaynak ve Git geçmişiyle elendi, gerçek kullanıcı/kota riskleri lokal düzeltmelere çevrildi.
+- Web: quote-safe HTML escape, bir yıllık HSTS ve 31 günlük public APOD penceresi eklendi.
+  Günlük `apod` deneyimi değişmedi; tarih-tarama kota yüzeyi yaklaşık 11 bin cache anahtarından
+  32 anahtara indirildi.
+- i18n release gate artık bütün help kataloglarının aynı komut setini taşımasını, her
+  `localized` çağrısında altı temel dil argümanını ve RU/ZH sözlüklerinde her statik İngilizce
+  anahtarın karşılığını zorunlu kılar. Eksik tek dil artık production testini kırar.
+- Wear OS: DataStore TTL + `Mutex`, iki complication için sync sonrası refresh ve beş unit
+  test. Görünür saat dili bilinçli olarak İngilizce bırakıldı.
+- watchOS: foreground refresh, persisted TTL, timeout/status guard, corner/inline canlı timer
+  ve tam T-0 timeline entry. App Group veya provisioning değişikliği yapılmadı.
+- Bot: digest tabanlı Bearer karşılaştırması, ağ hatası izolasyonu, same-isolate production
+  coalescing ve varsayılan-dry manuel endpoint. Gerçek manuel paylaşım artık ayrıca
+  `post=confirm` ister.
+- Release keystore ve Play service-account izinleri `600` yapıldı. Service-account,
+  ignored canonical `keystore/google-play-service-account.json` yoluna taşındı ve şeması
+  gizli alanları yazdırmadan doğrulandı.
+
+**Doğrulama:** Web 27 paket / **1372 kontrol**; bot 12 kontrol; Wear OS 5 unit test + Kotlin
+compile; watchOS ana uygulama ve widget dahil tam simulator build başarılıdır.
+
+**Dağıtım:** Web production `c1432815`; bot Worker
+`3379f469-86cc-4319-baac-aa7394ac0f78`. Canlı web `HTTP 200`, HSTS ve APOD sınırını
+doğruladı. Bot bundle/triggers başarıyla yayınlandı; `workers.dev` read-only gövdesi geldiği
+halde bu çalışma ortamında bağlantı kapanışı timeout verdi. Saat mağazalarına yeni build
+gönderilmedi.
+
+## Faz 21.20 · Mission Vault Depth + Play Round-Display Recovery — CODEX — 4 Ağustos 2026
+
+- Space Launch Now incelemesinden çıkan beş yararlı fikir, SPACE CAT'in kart arayüzüne
+  dönüşmesine izin verilmeden terminal dosya sistemine uyarlandı: yayınlanmış fırlatma
+  penceresi, T-0 değişim günlüğü, mürettebat dosyaları, yedi günlük görev temposu ve
+  cihaz-yerel görev takibi.
+- `/missions/mission-XX/` altında `MISSION.LOG`, `WINDOW.DAT`, `T0.LOG`, `WATCH.STATUS`
+  ve uygun görevlerde `CREW.TXT` / `FLIGHT.LOG` bulunur. `/missions/cadence.map` ile
+  `~/WATCH.LST` normal `cd`, `dir`, `cat` keşfine açıktır. `window`, `t0log`, `crew`,
+  `cadence`, `watch` komutları ana `help` listesini şişirmeden filesystem ipuçlarından
+  keşfedilir.
+- T-0 günlüğü yalnız aynı LL2/RLL görev kimliğine bağlı gözlemleri birleştirir; görev adı
+  benzerliğiyle sahte kayma üretmez. Sağlayıcı notları aynen aktarılır, neden uydurulmaz.
+  Watch listesi en fazla sekiz filtredir; hesap, ağ senkronu veya sunucu depolaması yoktur.
+- Crew verisi normal trafikte çağrılmaz. Kullanıcı crew dosyasını açınca önce 12 saatlik
+  same-origin cache denenir; LL2'nin Cloudflare çıkışına 429 vermesi halinde cihaz CORS
+  üzerinden sekiz kayıtlık sınırlı sorguyu bir kez yapar. İki canlı yol da kesilirse
+  `crew-snapshot.json` son-bilinen-iyi manifesti devreye girer ve terminal snapshot
+  tarihini açıkça yazar. Worker büyük detailed graphı parse etmez; KV/D1/cron eklenmemiştir.
+- 390×844 gerçek tarayıcıda window rail, cadence map, watch işaretleri ve sabit Command
+  Deck yatay taşma olmadan doğrulandı. Mobil ayraçlar 24 terminal hücresine iner.
+
+### Google Play politika düzeltmesi
+
+- Play kararı, üretime gönderilen `6 (1.1.1)` paketini **Wear Uygulaması Kalite
+  Yönergeleri / Kol saati şekilleri** nedeniyle reddetti: içerik fiziksel alana sığmıyor,
+  metin veya kontroller kenarda kesiliyordu.
+- Bütün Wear ekranlarına ortak 8 dp bezel payı; ana kartlara %82 güvenli kiriş; başlık,
+  boş durum ve durum satırlarına round-safe sınır eklendi. Uzak T-0 ana kartta `T-2h 35m`,
+  son saatte saniyeli kısa sayaç kullanır; tam `HH:MM:SS` görev detayında korunur.
+- 454×454 gerçek yuvarlak Wear emülatöründe ana kartın son sayaç hanesi ve görev detayının
+  tam sayacı görsel olarak doğrulandı. `testDebugUnitTest`, lint-vital, minify, imzalı APK
+  ve AAB derlemeleri başarılıdır.
+- Yeni paket `7 (1.1.2)`, SHA-256
+  `c4592455fc541fb17c42833aa5c6ceb3ff7b04fedf822708232583a664831225` olarak
+  `wear:production` taslağına yüklendi. Kanal API denetiminde yalnız versionCode `7`
+  kaldı; reddedilen `6` dışarıdadır. 4 Ağustos 2026'da Console onayıyla Wear release,
+  en-US mağaza metinleri ve privacy URL'den oluşan dört değişiklik Google incelemesine
+  gönderildi; Console `4 değişiklik incelemeye gönderildi` durumunu doğruladı.
+
+**Doğrulama:** 28 web paketi / **1419 kontrol** + 19 Wear round-policy kontrolü;
+Wear unit test ve release build başarılıdır.
+
+**Production:** `61d3b5f0` · `https://61d3b5f0.spacecat.pages.dev` ·
+`https://spacecat.watch` canlı kaynakta beş Mission Vault katmanını ve
+edge→device→dated-seed crew zincirini taşır. Ana sayfa ve seed `HTTP 200`; HSTS/CSP ve
+sekiz dil sözleşmesi korunur.
+
+## Faz 21.21 · Mission Vault Social Film — CODEX — 5 Ağustos 2026
+
+- Mission Vault özellikleri için liste/kart estetiği yerine terminalin bizzat çalıştığı
+  22 saniyelik Instagram filmi üretildi: `cd /missions`, klasör keşfi, görev dizini ve
+  `cat WINDOW.DAT` akışı gerçek yazım temposuyla ilerler.
+- Starlink Group 17-38 window kaydı, render öncesinde canlı RLL + LL2 kaynaklarıyla
+  doğrulandı. Filmde uydurma görev tarihi veya sağlayıcı iddiası yoktur.
+- Görsel master 1080×1920 / 30 fps / H.264 High / yuv420p; ses master AAC 48 kHz stereo,
+  -13.7 LUFS ve -2.2 dBTP'dir. Mevcut deep-space müzik sürekli ana omurgadır; konuşma
+  eklenmemiş, yalnız düşük seviyeli terminal/telemetry işaretleri kullanılmıştır.
+- Kaynak HTML, yeniden üretilebilir capture/render araçları, kapak, contact sheet ve hazır
+  Instagram açıklaması `store/marketing/instagram/mission-vault-reel/` altında tutulur.
+- Film Kaptan tarafından Instagram'da, ardından X Media API üzerinden `made_with_ai: true`
+  işareti ve 226 karakterlik platforma özel metinle X'te yayınlandı. X postu:
+  `https://x.com/spacecatwatch/status/2084952883385037053`.
+
+## Faz 21.22 · Deep Space Listener + Orbital Graveyard — CODEX — 5 Ağustos 2026
+
+- `/dev/dsn` ve `/observatory/relay` derinliğinden keşfedilen `listen` alıcısı eklendi.
+  Voyager 1, Voyager 2 ve New Horizons için mevcut JPL Horizons edge/device cache zinciri
+  tekrar kullanılır; yeni API, secret, KV, cron veya düzenli arka plan isteği eklenmedi.
+- Alıcı gerçek Dünya mesafesi, menzil hızı, vector zamanı ve türetilmiş tek yönlü ışık
+  süresini gösterir. Anten, ephemeris-lock oranı, waterfall/parazit ve isteğe bağlı ses
+  cihazda üretilir; sahnede `NOT LIVE RADIO` ve `NOT SPACECRAFT TELEMETRY` sınırları görünürdür.
+- `/var/orbits/decayed` altına Sputnik 1, Explorer 1, Skylab, Compton Gamma Ray Observatory
+  ve Tiangong-1 kayıtları dosya olarak bağlandı. Her kayıtta resmî NASA/JPL/GSFC veya ESA
+  kaynak bağlantısı; reentry tarihi, sonuç ve kontrol biçimi bulunur.
+- `graveyard [key]`, küçülen yörüngeyi ve atmosfer arayüzünü tam ekran terminal sahnesinde
+  oynatır. Yol ile irtifa `SYMBOLIC LOCAL MODEL` olarak etiketlidir; tarihî telemetri
+  rekonstrüksiyonu iddia edilmez. Hedef verilmezse kayıt UTC gününe göre deterministik döner.
+- İki sahne Experience Kernel'e bağlıdır; ESC ve 44 px dokunma çıkışı, mezarlık için mobil
+  replay, reduced-motion tek kare ve 320–430 px ölçekleme sözleşmeleri uygulanmıştır.
+
+**Doğrulama:** 29 web paketi / **1451 kontrol** başarılıdır. Canlı Horizons adaptörü
+Voyager 1 için 5 Ağustos 2026'da yaklaşık 25,565 milyon km Dünya menzili ve geçerli vector
+döndürdü; yeni alıcı ayrı upstream çağrı yüzeyi açmaz.
+
+**Production:** `4a93e0be` · `main / Production` · `https://spacecat.watch` üzerinde
+canlıdır. Cache-bypass kaynak kontrolünde iki deneyim ve arşiv kayıtları; canlı API
+kontrolünde Voyager 1 Horizons vector'ü doğrulanmıştır.
+
+## VGA Cartography Lab — Yerel Prototip — CODEX — 5 Ağustos 2026
+
+- `prototypes/vga-orbitmap/` altında production'dan tamamen ayrı bir grafik laboratuvarı
+  kuruldu. İlk 320×200 fikir kanıtı, kullanıcı yönlendirmesiyle tarihsel olarak makul
+  VESA VGA mode 100h / 640×400 / 256 renkli ciddi bir analiz enstrümanına yükseltildi.
+- `ORBITMAP.EXE`; daha detaylı piksel Dünya, gece/gündüz hattı, ground track, istasyon,
+  üç seçilebilir nesne ve üç analiz katmanı taşır. Bunlar açıkça model olarak etiketlidir;
+  guidance veya canlı görev izi iddia edilmez.
+- `SIGNAL.EXE`; 5 Ağustos 2026 11:00Z tarihli Voyager 1, Voyager 2 ve New Horizons JPL
+  Horizons snapshot'larını taşır. Kullanıcı sentetik frekans offset'ini ayarlayarak carrier
+  lock arar; anten, spectrum, waterfall ve ses tümüyle cihazda üretilen kurmaca enstrümandır.
+- `REENTRY.EXE`; Sputnik 1, Explorer 1, Skylab, CGRO ve Tiangong-1 arasında geçiş ve
+  sembolik timeline scrub sunar. Kaydın doğrulanmış alanları ile model yol/irtifa bilgileri
+  aynı ekranda renk koduyla ayrılır.
+- `1/2/3`, oklar, `TAB`, `S`, `ESC`, `ENTER` klavye akışları ile 50 px mobil kontroller
+  ortaktır. Audio yalnız kullanıcı açarsa yerel FM/AdLib benzeri sentezle çalışır;
+  reduced-motion durağan kompozisyonu vardır. Network, API, storage, dependency ve bakım
+  maliyeti yoktur.
+- `ESC`, grafik adaptörünü bırakıp DOS command processor'a döner. Böylece VGA, terminalin
+  yerine geçen yeni arayüz değil, terminal içinde keşfedilen bir program olarak kalır.
+
+**Doğrulama:** 33 prototip sözleşme kontrolü, gömülü JavaScript parse ve açık yerel sayfada
+sıfır hata/uyarı kontrolü geçti.
+Production deploy yapılmadı; kullanıcı onayı beklenmektedir.
+
+## Faz 21.23 · SC-VESA Analysis Adapter — CODEX — 5 Ağustos 2026
+
+- Yerel VGA laboratuvarı, ana terminalin Experience Kernel'ine bağlı bağımsız bir production
+  modülü olarak yeniden mühendislik edildi. Ayrı bir landing page veya ana `help` reklamı yoktur;
+  ziyaretçi `cd /observatory`, `ls`, `cd vga` yoluyla `ORBITMAP.EXE`, `SIGNAL.EXE` ve
+  `REENTRY.EXE` dosyalarını doğal biçimde keşfeder.
+- `ORBITMAP.EXE`, açılış anındaki mevcut RLL-primary / LL2-enriched görev kaydını tekrar
+  kullanır. Görev, zaman ve pad bilgisi `SOURCE`; rota, irtifa ve görsel iz `LOCAL MODEL`
+  olarak aynı ekranda ayrılır. Guidance veya gerçek telemetri iddiası yoktur.
+- `SIGNAL.EXE`, yalnız kullanıcı seçtiğinde mevcut same-origin JPL Horizons adaptöründen
+  Voyager 1, Voyager 2 veya New Horizons vektörünü ister. Mesafe/hız/vector zamanı gerçek
+  ephemeris; carrier, spectrum, waterfall, lock ve ses açıkça yerel sentetik katmandır.
+  Kesintide 5 Ağustos 2026 tarihli fallback etiketi görünür.
+- `REENTRY.EXE`, mevcut beş resmî kaynaklı decay kaydını kullanır. Kullanıcı timeline'ı
+  elle tarar; yol, irtifa ve parçalanma görünümü sembolik modeldir. Yeni upstream, secret,
+  KV/D1, cron, storage veya düzenli polling eklenmedi.
+- Masaüstü 640×400; telefon portrait modu ayrı 400×500 render kompozisyonudur. Kısa
+  landscape için kontrol şeridi yeniden akar, safe-area korunur ve bütün dokunma hedefleri
+  50 px'tir. Mobil sahne masaüstü bitmap'inin küçültülmüş kopyası değildir. Görsel döngü
+  telefonda yaklaşık 30 FPS ile sınırlı, sekme gizliyken çizim duraklatılmıştır.
+- `1/2/3`, oklar, `TAB`, `S`, `ESC` ve eşdeğer dokunmatik kontroller ortaktır. Audio
+  yalnız `S` ile kullanıcı jestinden sonra açılır; Experience Kernel çıkışında animation,
+  event listener ve AudioContext kaynakları birlikte temizlenir.
+
+**Doğrulama:** 30 web paketi / **1497 kontrol**, VGA modül parse'ı, ana terminal inline
+script parse'ı ve `git diff --check` başarılıdır.
+
+**Production:** `2acff5e7-1407-4d88-ad5c-c98371d64ff8` · `main / Production` ·
+`https://spacecat.watch`. Cache-bypass HTML'de üç executable ve filesystem yolu; ayrı
+asset kontrollerinde VGA JS/CSS; canlı API kontrolünde Voyager 1 JPL kaynağı doğrulandı.
+
+## NOAA Kp Ürün Şeması Uyumluluğu — CODEX — 6 Ağustos 2026
+
+- NOAA planetary K-index ürününün canlı cevabı eski header-array tablosundan object-array
+  kayıtlarına geçti. Web terminalindeki mevcut `solar` ayrıştırıcısı iki biçimi de kabul
+  edecek şekilde geriye uyumlu hale getirildi.
+- Endpoint, cache, komut adı ve kullanıcı arayüzü değişmedi; düzeltme yalnız mevcut gerçek
+  zamanlı uzay havası komutunun kaynak şeması değişince sessizce bozulmasını önler.
+- `tools/test_web_solar.js`, güncel NOAA nesne dizisini, legacy tabloyu, en yeni geçerli
+  kaydın seçilmesini ve bozuk girdinin güvenli reddini kapsar.
+
+**Doğrulama:** Solar parser **4/4**, Nightwatch Worker **21/21** ve web i18n **246/246**
+kontrol başarılı; Worker JavaScript syntax kontrolü temizdir.
+
+**Production:** Uyumluluk düzeltmesi `deeb77d7` production dağıtımıyla canlıya alındı.
+
+## Faz 21.24 · Search Console Sağlık Onarımı — CODEX — 8 Ağustos 2026
+
+- Google Search Console bildirimindeki bütün ana rapor ve yardım bağlantıları doğrulandı.
+  E-posta `sc-noreply@google.com`, `google.com` imzası ve TLS taşıyor. İlk ölçüm penceresinde
+  12 gösterim, 1 tıklama, %8,3 CTR ve 16,9 ortalama konum görüldü; 13 sayfa dizindedir.
+- Search Console'un bildirdiği `/api/launches/crew?schema=1` hatası canlıda yeniden üretildi:
+  Cloudflare üzerinden `502 Bad Gateway`; LL2 ise edge isteğine zaman zaman `429` veriyordu.
+- Crew Worker sözleşmesi schema 2'ye yükseltildi. LL2'nin iç içe `mode=detailed` grafiği artık
+  akış halinde proxy'lenmiyor; edge'de en fazla 12 görev/mürettebat kaydına normalize edilip
+  12 saat cache'leniyor. Böylece yanıt birkaç KB'a düşüyor ve kırılgan upstream response
+  stream'i kaldırılıyor.
+- LL2 ağ, timeout, HTTP, JSON veya boş-manifest hatasında `crew-snapshot.json` otomatik olarak
+  `200` ile sunuluyor. Yanıt `role: last-known-good crew seed`, `fallback: true`, snapshot
+  tarihi, `X-Spacecat-Cache: FALLBACK`, schema/source ve `X-Robots-Tag: noindex, nofollow`
+  başlıklarını taşır; veri güncelmiş gibi gösterilmez. Statik seed de kullanılamazsa açık
+  `503` üretilir.
+- Browser compact live manifest, dated seed ve direct LL2 raw payload ayrımını aynı loader'da
+  yapar. Edge fallback kullanıldığında kullanıcıya görünen kaynak satırı da `STATIC
+  LAST-KNOWN-GOOD` olur. Mevcut cihaz cache + direct LL2 + dated seed katmanları korunmuştur.
+- Search Console'daki 17 adet 404'ün `/home`, `/root`, `/missions/t0.log`,
+  `/observatory/lighttime` gibi browser-only DOS mount'ları olduğu doğrulandı. Public olmayan
+  bütün sanal mount kökleri `robots.txt` ile crawler kuyruğundan çıkarıldı; `/`, sekiz dil,
+  `/live`, `/launch`, `/iss`, `/solar`, `/felicette` ve `/privacy` açık kalır.
+
+**Doğrulama:** 33 web paketi / **1.563 kontrol**, Worker compile ve gerçek LL2 ile yerel
+endpoint testi başarılı. Yerelde crew endpoint `200`, schema 2, `edge-normalized crew
+manifest`, üç görev ve doğru noindex/cache başlıklarını döndürdü.
+
+**Production:** `deeb77d7` · `main / Production` · `https://spacecat.watch`. Canlı doğrulamada
+ana sayfa `200`, RLL-primary upcoming `200`, eski ve yeni crew URL'leri `200` verdi. LL2'nin
+canlı `429` yanıtı sırasında dated seed otomatik devreye girdi; `FALLBACK`, snapshot tarihi ve
+üç mürettebat kaydı doğrulandı. Yeni `robots.txt` production'da aktiftir.
+
+## ASCII Droneship Landing Görsel Etüdü — CODEX — 9 Ağustos 2026
+
+- `prototypes/ascii-droneship-landing/` altında, Falcon 9 tarzı birinci kademe deniz platformu
+  inişini anlatan bağımsız ve deterministik 18 saniyelik bir ASCII sinema prototipi hazırlandı.
+- Akış; uzaktan edinim, grid-fin düzeltmeleri, landing burn, merkez hattı yakalama, iniş
+  ayaklarının açılması, temas, motor kesme ve recovery confirmation anlarını ayrı fazlarda işler.
+- Gece gökyüzü, hareketli okyanus, platform yalpalaması, motor alevi, egzoz, su üzerindeki sıcak
+  renk yansıması ve terminal HUD katmanları gerçek karakterlerle çizilir. Telemetri değerlerinin
+  sinematik interpolasyon olduğu sayfada açıkça belirtilir; sahne canlı veri gibi sunulmaz.
+- Aynı motor 16:9 web, dar mobil ve 9:16 sosyal medya kadrajları arasında yeniden ölçeklenir.
+  Replay, pause/resume ve format geçiş kontrolleri bulunur.
+- Inline JavaScript syntax kontrolü ve masaüstü/portre Playwright görsel QA'sı hatasız tamamlandı.
+- İkinci etütte Web Audio tabanlı okyanus tabanı, landing-burn motor uğultusu ve temas/güverte
+  rezonansı eklendi. Tarayıcı autoplay kuralı nedeniyle ses görünür `SOUND: ARM` kontrolüyle
+  kullanıcı jestinden sonra başlar; sosyal medya çıktısında miks videoya doğrudan gömülecektir.
+- Motor gimbal sapması, ateşleme şiddetine bağlı sınırlı kamera titreşimi ve yakınlaşma ile temas
+  çevresindeki deniz spreyi eklendi. Efektler terminal okunabilirliğini ve 9:16 güvenli alanı
+  bozmayacak kadar ölçülü tutuldu.
+- Açılışa kısa bir `RECOVERY CONTROL // DOWNLINK` mesaj dizisi eklendi: transponder acquisition,
+  droneship deck green, grid-fin response, centerline convergence ve landing-burn startup. Satırlar
+  kontrollü aralıklarla açılır, ses etkinse kısa radyo chirp'i alır ve motor ateşlemesinde sahneden
+  çekilerek ana iniş görüntüsüne alan bırakır.
+- Falcon 9 yayın grafiği yaklaşımından esinlenen dokuz hücreli octaweb paneli eklendi. Entry burn
+  özeti üç motoru gösterir; terminal landing burn başladığında yalnız merkez Merlin 1D hücresi
+  aydınlanır. Kamuya açık kesin motor numarası bulunmadığı için sahte bir `E5/E9` etiketi üretilmez.
+  Panel ayrıca grid-fin, ayak, merkez hattı sapması ve temsili LOX/RP-1 durumunu fazlarla eşler.
+- İlk sentetik motor katmanı yeterince gerçekçi bulunmadığı için devreden çıkarıldı. Projede mevcut
+  `jci21-rocket-launch-sfx-253937.mp3` kaydı landing-burn penceresine senkronlandı; ses burn gücüyle
+  yükselir ve motor kesmede kontrollü biçimde söner.
+- Daniel İngilizce sesiyle üretilip radyo bandına işlenen dört aralıklı recovery-control anonsu
+  eklendi: transponder acquisition, deck green/guidance nominal, landing-burn startup ve landing
+  confirmed. `SOUND: ARM` artık kullanıcı jestini aldıktan sonra animasyonu otomatik başa sararak
+  açılış konuşmalarının kaçmasını önler. Kaynaklar `build-audio.sh` ile tekrar üretilebilir.
+
+**Production:** Henüz canlıya alınmadı. Kullanıcı görsel onayından sonra terminal entegrasyonu ve
+sosyal medya ses/video kurgusu ayrı adım olarak ele alınacak.
+
+## Faz 21.25 · UX + SEO Sağlamlaştırma — CODEX — 10 Ağustos 2026
+
+- Görev seçimi zamansal duruma bağlandı. Uçuş halindeki görev `CURRENT MISSION`, yeni sonuç kısa
+  süreyle `MISSION RESULT`, gelecekteki ilk görev `NEXT MISSION` olarak işaretlenir. Böylece
+  tamamlanmış bir görev yaklaşan fırlatmayı hero'da yanlışlıkla gölgelemez.
+- Başarısızlık/scrub/deployed metinleri kaynak doğrulaması olarak yeniden yazıldı; veri kaynağının
+  bildirdiği görev sonucu site hatası gibi görünmez. `next` artık güncel görev, yeni sonuç ve
+  yaklaşan programı aynı board'da açık etiketlerle gösterir; alt komutlar gerçek gelecek görev
+  indeksini kullanır.
+- Açılış BIOS'u dış servislerin canlı sağlık kontrolünü taklit etmiyor: yerel bileşenler
+  `MOUNTED`, API adaptörleri `READY`. Gerçek kaynak sağlığı görev kartı ve kaynak logunda kalır.
+- Varsayılan `help` ilk operatör için kısaltıldı. `help mission`, `help space`, `help system`,
+  `help app` ve `help all` katmanları eklendi; `home` ve `clear` kurtarma komutları ana görünümde
+  tutuldu. Mobil help tek sütunda, yatay taşmasız ve sabit komut satırıyla doğrulandı.
+- Terminal DOM scrollback'i 140 çıktı bloğuyla sınırlandı. Komut geçmişi korunur; hero timer'ları
+  temizlenir ve aktif sinema/Ping-Pong sırasında güvenli olmayan budama yapılmaz.
+- SEO anlatısı web-first hale getirildi: ana sayfa başlığı/açıklaması ücretsiz, hesapsız canlı
+  terminali tarif eder; Wear OS uygulaması isteğe bağlı ücretli eşlikçi olarak doğru konumlanır.
+  `WebApplication`, `ImageObject`, ücretsiz teklif ve sosyal hesaplar yapılandırılmış veriye
+  eklendi; görünür metin ile schema aynı gerçeği söyler.
+- Sitemap'e EN/TR/ES/FR/JA/DE/RU/ZH-Hans için karşılıklı `hreflang` ve `x-default` ilişkileri
+  eklendi. HTML yanıtları kısa tarayıcı/edge cache, `stale-while-revalidate` ve doğru
+  `Content-Language` taşır; canlı görev verisi ayrı API katmanında taze kalır.
+
+**Doğrulama:** Bütün `tools/test_web*.js` paketleri, Worker syntax ve `git diff --check`
+başarılıdır. 390×844 gerçek tarayıcı kapısında help 359 px genişliğe sığdı, yatay taşma `0`,
+komut satırı viewport altında görünür kaldı.
+
+**Production:** Bu faz henüz deploy edilmedi.
+
+## Faz 21.26 · Apple Watch Yayın Kapısı — CODEX — 10 Ağustos 2026
+
+- Apple katalog API'sinde `com.spacecat.terminal` yayını doğrulandı: Space Cat: Launch Terminal
+  1.0, App Store kimliği `6793911059`, tek seferlik ABD fiyatı `$2.99`.
+- Ham HTML'deki `APP STORE — COMING SOON` kontrolü gerçek App Store CTA'sına çevrildi. Açılış
+  storeline, `platforms`, `install` ve `/dev/wrist` artık watchOS'u `LIVE` gösterir.
+- MobileApplication JSON-LD, Google Play ve App Store install/download/sameAs bağlantılarını
+  birlikte taşır. Sekiz dilde görünür ürün metni Wear OS + Apple Watch kullanılabilirliğiyle
+  tutarlı hale getirildi.
+
+**Production:** Web değişikliği henüz deploy edilmedi.
+
+## Faz 21.27 · Apple Watch 1.0.1 Mağaza Metadata Geçişi — CODEX — 10 Ağustos 2026
+
+- watchOS container, uygulama ve widget birlikte `1.0.1 (4)` yapıldı; temiz Release build ve
+  imzalı App Store archive doğrulandı.
+- Build 4 Apple'a yüklendi ve `VALID` oldu. Yeni 1.0.1 sürümünde Support URL ile Marketing URL
+  `https://spacecat.watch/` olarak kaydedildi.
+- Sekiz App Store localization'ının tamamına doğal sürüm notları eklendi. Build sürüme bağlandı
+  ve App Review'a gönderildi; nihai durum `WAITING_FOR_REVIEW`.
+- Upload/metadata otomasyonu `.p8` anahtarı, çok dilli sürüm notu senkronu ve yarım review
+  submission devamı için sağlamlaştırıldı. Anahtar git dışı `keystore/` altında ve izin `600`.
+
+**Production:** Canlı App Store sürümü 1.0; 1.0.1 inceleme kuyruğundadır. Web değişikliklerinin
+production deploy'u ayrı kapıdır.
+
+## Faz 21.28 · X Mission Story Engine — CODEX — 13 Eylül 2026
+
+- X botunun kaynak otoritesi web ile eşitlendi: şifreli premium anahtarı taşıyan
+  `spacecat.watch/api/launches/upcoming?schema=3` artık program ve T-0 için RLL Premium
+  primary'dir. LL2 yalnız eşleşen göreve canlı GO/HOLD/In Flight/sonuç doğrulaması ekler;
+  RLL saatini değiştiremez.
+- LL2'nin Cloudflare paylaşımlı IP kotasına verdiği `429` artık fırlatma programını kesmez.
+  Verify kanalı 15/60/180 dakikalık adaptif cache ve 30→360 dakika backoff kullanır. Premium
+  yol kesilirse altı saatlik primary snapshot, ardından yalnız T-180/T-60 yetkili public RLL
+  standby vardır.
+- Her görev `thread:v1:{fingerprint}` altında tek X hikâyesi olur. İlk uygun eşik kök postu
+  açar; T-60, doğrulanmış T-10, HOLD, liftoff, scrub, başarı ve anomali aynı köke reply olur.
+  Mevcut `sent:v2` ve eski ID kilitleri korunarak deploy sırasında tekrar paylaşım önlenir.
+- Kök gönderi için Worker'ın kendi içinde, harici görsel/render servisi olmadan deterministik
+  1200×675 PNG üretilir. Görev/araç/pad, gerçek kalan süre, RLL/LL2 güven seviyesi ve mevcutsa
+  T-0 hava özeti görünürdür. Roket çizimi açıkça `STATUS-DRIVEN`; alt metin bunun canlı
+  telemetri olmadığını söyler.
+- Kart X Media API'ye yüklenir, erişilebilir alt metni eklenir; upload/render sorunu olursa
+  görev bildirimi metin-only olarak devam eder. Metinler 280 karakter kapısında, linksiz ve
+  daha doğal CAPCOM tonu taşır. `missionHook` yalnız görev adından/açıklamasından güvenli,
+  sınırlı sınıflandırma üretir; bilinmeyen hedef veya başarı uydurmaz.
+- Yetkili debug artık primary/standby/verify cache yaşlarını, mimariyi, son gönderi ve aktif
+  thread anahtarlarını salt-okunur raporlar. Manuel HTTP çalıştırma varsayılan dry-run ve
+  ikinci `post=confirm` kilidi aynı kaldı.
+
+**Doğrulama:** `tools/test_bot_story.js` 29 anlatı/veri/aday/PNG/thread kontrolü; mevcut güvenlik
+paketi 12 kontrol geçti. Wrangler dry-run bundle 36.09 KiB / gzip 10.76 KiB. Üretilen kart
+1200×675 RGBA PNG ve 16.6 KiB; tam çözünürlük görsel QA yapıldı. X'e bir kart yüklenip alt
+metin `HTTP 200` ile doğrulandı, fakat test medyası hiçbir Post'a bağlanmadı ve yayınlanmadı.
+Production dry-run `rll-primary`, premium `HTTP 200`, beş görev ve sıfır gönderi döndürdü.
+
+**Production:** Cloudflare Worker `67bc3eb1-6fc6-4e0b-bd91-7031f4a49bdc` · cron
+`*/15 * * * *` aktiftir. 13 Eylül canlı kontrolde O3b mPOWER-6 T-98, RLL Premium primary;
+LL2 verify 429/backoff durumunda güvenle çalıştı.
+
+**Maliyet:** Yeni render servisi, Worker ürünü veya veri aboneliği yoktur. Mevcut RLL Premium
+$3/ay devam eder. X kök postuna tek medya upload eklenir; sonraki durumlar aynı thread'de
+normal linksiz `PostCreate` olarak kalır. 13 Eylül X bakiyesi $23.71, mevcut dönem harcaması
+$0.30, son 30 gün 46 create / $0.69; Auto Recharge kapalıdır. Kullanıcı onayıyla Billing
+Cycle Cap **$5.00** olarak kaydedildi; kontrol anında dönem kullanım oranı %6 idi.
+
+## Faz 21.29 · Patreon Mission Fuel + Terminal Funding Mount — CODEX — 13 Eylül 2026
+
+- Patreon para kazanma katmanı tek ve bilinçli olarak sade bir tier ile etkinleştirildi:
+  `MISSION FUEL`, `$5/month`. Tier hiçbir özel içerik, erken erişim, ürün, Discord, kargo,
+  deneme süresi, kontenjan veya ayrıcalık vaat etmez; web terminalinin ücretsiz, reklamsız ve
+  hesapsız kalacağı açıkça yazılıdır.
+- Tier kimliği `29591432` olarak canlı doğrulandı. 920×400 özel kart kapağı
+  `store/patreon/spacecat-mission-fuel-tier-920x400.png` altında saklanır.
+- Herkese açık `TRANSMISSION 010 — KEEP THE SIGNAL ALIVE` gönderisi aynı sınırı ziyaretçiye
+  anlatan bir misyon notu ve özel küçük resimle yayınlandı:
+  `https://www.patreon.com/spacecatwatch/posts/transmission-010-169439388`.
+- SpaceCatOS altında yeni komut yaratılmadı ve `help` kalabalıklaştırılmadı. Destek kanalı
+  sıradan dosya keşfiyle `/home/visitor/FUNDING.TXT` altında bulunur; `cat FUNDING.TXT`
+  Patreon'a kullanıcı tarafından başlatılan dış bağlantıyı açar. `social.links` kaydı da
+  resmî Patreon kanalını taşır.
+- Production üzerinde gerçek komut akışı ve bağlantı hedefi doğrulandı. UX **46/46**, mobil
+  **42/42**, SEO **81/81** kontrolü başarılıdır.
+
+**Production:** Cloudflare Pages deployment `6f01a0c2` · `https://spacecat.watch` canlıdır.
+
+**Patreon operasyon durumu:** Payoneer banka transferi ödeme yöntemi ve W-8BEN vergi formu
+Patreon üzerinde tamamlanıp doğrulandı. Hiçbir banka, kimlik veya vergi numarası proje dosyalarına
+kaydedilmedi. Public About metni daha kısa bir “living launch terminal” anlatımıyla yenilendi;
+ücretsiz, reklamsız ve hesapsız web deneyimi ile `MISSION FUEL` desteğinin hiçbir özelliği
+kilitlemediği açık biçimde korunuyor. İkon, terminal kapağı ve `#197641` tema rengi değişmeden
+bırakıldı; masaüstü ve mobil canlı görünüm doğrulandı.
+
+## Faz 21.30 · Küçük Kartlarda Okunan Sosyal Kimlik — CODEX — 24 Eylül 2026
+
+- WhatsApp gibi sosyal kartı çok küçük ve kare gösteren yüzeyler için ayrıntılı terminal sahnesi
+  kaldırıldı. Yeni 1200×630 kart yalnız büyük fosfor yeşili `SPACE CAT` ve amber
+  `LAUNCH TERMINAL` imzasını, siyah CRT zemin ve hafif scanline dokusuyla kullanır.
+- Kart 80×80 merkez kırpma testinde marka adını okunur tuttu. Meta görseli önbellek kırmak için
+  yeni `og-spacecat-wordmark.png` adresine taşındı; eski `/og.png` de aynı görselle yenilenerek
+  daha önce paylaşılmış bağlantılar için geriye uyumluluk korundu.
+- Open Graph, X Card, erişilebilir alt metin ve JSON-LD birincil görsel kaydı aynı varlıkta
+  birleştirildi. Görselde küçük kartta anlamsızlaşacak açıklama, roket veya arayüz detayı yoktur.
+
+## Faz 21.31 · Veri Tutarlılığı + Mobil İlk Temas — CODEX — 24 Eylül 2026
+
+- Timeline işaretleyicisi signed hale getirildi. T-0 öncesi olaylar artık `T+-35:00` değil
+  `T-35:00`, uçuş sonrası olaylar `T+6:30` biçiminde görünür.
+- RLL Premium ilk ekranın değişmeyen schedule/T-0 otoritesidir. Sağlıklı ana kaynak LL2'yi
+  en fazla 2.5 saniye bekler; daha geç gelen doğrulama tek bir `launches-refreshed` olayıyla
+  açık görev kartını yerinde yeniler. Böylece açılıştaki `TBC / SINGLE SOURCE` görüntüsü birkaç
+  saniye sonra terminalde sessizce eski kalmaz.
+- LL2'yi Pages Worker üzerinden merkezileştirme önerisi production'da gerçek veriyle denendi.
+  Üç endpoint de Cloudflare ortak çıkış kotasında `HTTP 429` aldı. Deneysel relay aynı turda
+  kaldırıldı; bozuk veya maliyetli bir mimari production'da bırakılmadı.
+- Nihai mimari RLL Premium same-origin edge primary + tarayıcı başına adaptif LL2 verification
+  modelidir. LL2 8 saniye timeout, yakın görevde 6 dakika, normalde 30 dakika cihaz cache'i ve
+  en fazla 6 saat son-sağlam veri kullanır. Bu, ücretsiz IP bazlı kotayı ziyaretçiler arasında
+  bir Cloudflare IP'sinde birleştirmez. `recent` ve `events` yalnız açık kullanıcı komutuyla
+  çalışır; sırasıyla 6 ve 12 saat cihazda tutulur. Crew verisi same-origin compact edge manifesti
+  ve statik last-known-good seed olarak kalır.
+- Mobil BIOS beş kısa satıra indirildi; boot çizilirken otomatik scroll engellendi. İlk temas
+  doğrudan SPACE CAT imzası ve görev kartına gelir. Prompt yardımı `help · sudo launch · track`
+  olarak kısaldı; `PLAN EVT` etiketi kırılmaz, mağaza linki alt çizgisi metne bağlı kalır.
+- Terminal komutlarının normal auto-scroll davranışı ve alt sabit komut satırı korunur. Büyük
+  mağaza CTA'sı, terminal dosyasını riskli bir refaktörle parçalama ve stil dışı onboarding
+  eklenmedi; bunlar ölçülmüş bir sorun olmadığı için bilinçli olarak kapsam dışında tutuldu.
+
+**Doğrulama:** 33 web paketi toplam **1.626/1.626** kontrol geçti; Worker syntax ve
+`git diff --check` temizdir. Canlı RLL schema 3 `HTTP 200`, doğrudan LL2 CORS `HTTP 200` ve
+`Access-Control-Allow-Origin: *` ile doğrulandı. Gerçek Chromium 375×812 görünümünde görev
+kartı `SOURCE LOCK · 2/2 OK`, signed `T-35:00` olay satırı ve görünür sabit prompt ile çizildi.
+
+**Production:** Cloudflare Pages `355ef16d-c0c8-48bd-a132-991677703af4` ·
+`https://spacecat.watch` canlıdır.
+
+## Faz 21.32 · Veri Sözleşmesi + Mobil Okuma — CODEX — 24 Eylül 2026
+
+İnceleme: `SPACE_CAT_WEB_REVIEW_2026-09-24_CODEX.md`. Bu faz yeni oyun, API aboneliği veya
+keşif modülü eklemez; önce mevcut deneyimi sağlamlaştırır.
+
+- `recent` ve `events` ham LL2 nesnelerini ve eski cache biçimlerini normalize eder.
+  Eksik alanlar güvenli metinle gösterilir; `[object Object]`, `undefined` ve geçersiz
+  tarih çıktıları önlenir. Arşiv snapshot zamanı görünür; kesintide en fazla 7 günlük
+  yedek açık `CACHED / RECHECK FAILED` etiketiyle sunulur.
+- Kaynaklar arası yalnız saat yakınlığıyla eşleştirme kaldırıldı. İsim eşleşmesinde
+  ajans/roket çelişkileri reddedilir; alternatif adlarda roket + normalize launch pad
+  + mevcut ajans uyumu gerekir. Birden çok aday varsa kayıt single-source kalır.
+- `SOURCE LOCK` yerine `T-0 MATCH` kullanılır. Snapshot yaşı ve cache fallback bilgisi
+  görev verisiyle taşınır; hero veri yaşını gösterir, focus durumun gerçek kaynağını
+  (RLL veya LL2 enrichment) belirtir. Yerel poll saati veri tazeliği diye gösterilmez.
+- LL2 üç komut kanalında ortak `429 / Retry-After` soğuma süresi ve 8 sn timeout var.
+  Aynı ücretsiz IP kotası için yeni Worker proxy'si veya ücretli kaynak eklenmedi.
+  Hero normal pencerede 30 dk yenilenir; görünmeyen sekmede yeni hero sorgusu yapılmaz.
+- Komut çıktı başlangıcı görünür olur; kullanıcı wheel/touch ile okumaya geçerse
+  asenkron çıktılar onu aşağı sürüklemez. Sabit prompt korunur.
+- Help komutları semantik, mobilde en az 44px yüksek düğmeler oldu. Risksiz allowlist
+  komutları çalışır; parametre/izin isteyenler yalnız prompt'a hazırlanır. Boş TAB ve
+  Shift+TAB normal odak dolaşımına izin verir.
+- Portrait focus aynı uçuş motorundan 42 sütunluk kadraj kullanır; booster ve upper-stage
+  kolonları korunur. Durum metni büyük sayaçtan ayrıldı; UNCONFIRMED saati kesmez.
+  Yatay/masaüstü tam sahnesi korunur; çıkış temizliği ortak Experience Kernel'dedir.
+- ISS `pass` görünürlük/±5 dakika garantisi vermez. HIGH ELEVATION yalnız geometrik
+  yüksekliktir. Karanlık, uydu aydınlanması ve bulutların hesaplanmadığı açıklanır;
+  yardım/açıklamalar sekiz dilde güncellendi. SGP4 yükseltmesi sonraki fazdır.
+- Paylaşım `/launch?mission=<stable-id>` taşır. Hedef hâlâ listedeyse doğru görev açılır;
+  artık yoksa başka uçuş sessizce yerine konmaz, açık mesaj verilir. Sunucu taraflı
+  görev arşivi ve görev özel OG kartları bu fazın dışında.
+- `test_web_review_regressions.js` üretim normalizer/renderer fonksiyonlarını gerçekçi
+  ham/cache/eksik alan fixture'larıyla çalıştırır. 429 backoff, belirsiz kimlik ve cache
+  tazeliği davranışları test edilir; önceki salt-string kontrolleriyle yetinilmedi.
+
+**Yerel doğrulama:** 34 web paketi, 1.655 kontrol; gerçek RLL/LL2 ile recent/events ve
+kaynak eşleşmesi; Chromium 390/320px yardım ve focus kontrolü. Fiziksel iOS/Android
+klavye testi bu turda yapılmadı.
+
+**Production:** Cloudflare Pages `e94ebbf8` · `https://spacecat.watch`.
+Canlı recent/events eski ham cache kayıtlarıyla doğrulandı; iki renderer da düzgün metin
+üretiyor. `share 2` adresi `?mission=rll-204` taşıdı ve bağlantı gerçek ikinci Starship
+görevini açtı. Kopyalanan uçuş kaydı da aynı ID'yi taşır. Boş TAB prompt'tan çıktı;
+help düğmesinden `moon` klavye yazımı olmadan çalıştı. İncelenen tarayıcı logları temiz.
+Önbellekten anında dönen recent/events sonuçlarında yükleme mesajı artık sonuçtan önce gelir.
+
+## Faz 21.33 · Sessiz Keşif ve Görev Hafızası — CODEX — 27 Eylül 2026
+
+- `/home/visitor/START.HERE` dosyası, zorunlu onboarding veya yeni kartlı menü olmadan üç
+  kısa rota sunar: gerçek fırlatma, gökyüzü ve açık arşiv. İlk adımlar telefonda güvenli
+  komut düğmeleriyle çalışır. Mevcut `help` kataloğu büyütülmedi.
+- `/ops/SHIFT.LOG` tek dosyada mount edilmiş görev, yayımlanan T-0, durum, veri yaşı ve bu
+  cihazda önceki okunuşa göre görev/saat değişikliğini bildirir. Kayıt yalnız cihazda ve
+  kullanıcı dosyayı açtığında tutulur. Kaynak eskiyse açık `CACHED` uyarısı görünür;
+  yeni API, cron, editoryal günlük veya kişisel analitik eklenmedi.
+- `/observatory/scale/SCALE.EXE` ve `scale 1|2|3`, Dünya–Ay, Dünya–Güneş ve Güneş–Neptün
+  mesafelerini ayrı referans ölçeklerinde gösterir. 24 hücreli çizim mobil genişliğe
+  sığar; şeritler arası ölçek sıfırlaması belirtilir. Sabit sayılar NASA/JPL ve NASA
+  kaynaklarına bağlantılıdır. Canlı konum/telemetri gibi sunulmaz.
+- Yeni RLL görev paylaşımları hem kaynak ID'si hem canonical slug taşır. Görev yaklaşan
+  ilk beşten çıkmışsa Worker yalnız kullanıcı o bağlantıyı açtığında slug ile tekil,
+  edge-cache'li premium sorgu yapar; dönüşte slug ve ID eşleşmeden kayıt gösterilmez.
+  Böylece geçmiş uçuş başka göreve dönüşmez; arşiv görünümü canlı animasyon açmaz.
+  Sağlayıcının dokümante ettiği sayısal `id` filtresinin sorguyu yok saydığı gerçek
+  çağrılarla görüldü; bu nedenle id-only eski linkler için tahmin/fallback yapılmaz.
+- Slug alanı eski edge ve cihaz önbelleklerinden yanlışlıkla düşmesin diye RLL iç cache
+  anahtarı `fields=slug-v1`, tarayıcı yerel anahtarı `sc_rll_v4` oldu. Herkese açık
+  upcoming API adresi ve bot sözleşmesi aynı kaldı.
+- Yeni açıklamalar mevcut sekiz dilde; terminal komutları, kaynak etiketleri ve CRT çizgisi
+  İngilizce çekirdeğini korur. İki davranış testi keşif/vardiya/ölçek ve arşiv API sınırını
+  test eder. Tüm 36 web test dosyası bu fazın sonunda yeniden çalıştırılır.
+
+**Yayın durumu:** 36 web test dosyası, Worker sözdizimi ve `git diff --check` başarılı.
+27 Eylül'de Cloudflare Pages `main` üretimine yayımlandı (`247ceeef.spacecat.pages.dev`).
+`spacecat.watch/` ve `/tr` HTTP 200, upcoming API beş görev ve `sourceSlug`, geçmişe
+ait `/api/launches/mission/starlink-17-52` doğru `rll-6097` kaydıyla HTTP 200 verdi.
+320–390 px gerçek tarayıcı görsel kontrolü henüz yapılamadı: yerel `file://` tarayıcı
+açma denemesi tarayıcı URL politikası tarafından engellendi; kısıt alternatif yüzeyle
+aşılmadı. Üretimde telefon üzerinden son görsel kontrol kullanıcıyla yapılmalı.
+
+## Faz 21.34 · Telefon ve Saat Mağaza Kapıları — CODEX — 27 Eylül 2026
+
+- Android telefon `watch.spacecat.space_cat_mobile` ve iPhone App Store
+  `6800684750` bağlantıları, mevcut Wear OS/watchOS bağlantılarından ayrı eklendi.
+  Telefon uygulamaları ücretsiz/reklamsız, saat uygulamaları tek seferlik ücretli
+  olarak etiketlenir; dört hedef `home` ACCESS satırında ve `install` komutundadır.
+- JavaScript kapalı açılış içeriği ve JSON-LD, telefon uygulamasını ayrı bir ücretsiz
+  `MobileApplication` olarak tanımlar. Yedi çevrilmiş açılış sayfasının açıklama,
+  mağaza grubu, durum ve JavaScript-yok metinleri güncellendi. Mevcut Wear OS QR
+  hedefi değişmedi; etiketi artık hangi uygulamaya ait olduğunu söylüyor.
+- 390 px yerel tarayıcı önizlemesinde açılış satırları ve `install` komutu görsel
+  olarak kontrol edildi. 36 web test dosyası başarılı; mağaza bağlantıları için
+  SEO/UX/dil koruma testleri eklendi.
+
+**Yayın durumu:** Kod ve test tamamlandı; production deploy durumu ayrıca doğrulanmalı.
+
+## Yerel deneme · Uçuş kaydı + kamera eşzamanı — CODEX — 28 Eylül 2026
+
+- `prototypes/flight-replay/` içinde gerçek CSV yüklendikten sonra isteğe bağlı yerel video
+  seçimi eklendi. Kullanıcı ateşleme karesini T+0 olarak işaretliyor; zaman çizelgesi,
+  kamera ve ölçümden çizilen görünüm beraber oynuyor. Mobil kamera panelinde kendi
+  oynat/duraklat/kaydır kontrolü ve irtifa–hız–veri kökeni şeridi var.
+- Hizalama **elle** yapılıyor ve sensör zaman damgası gibi sunulmuyor. Kamera açısı
+  roketin eğimi sayılmıyor; veri boşluğu yine boşluk. Video bitince uçuş kaydı devam
+  edebilir, görüntü uydurulmaz. Dosyalar yüklenmiyor/saklanmıyor; başka CSV açıldığında
+  eski video otomatik kaldırılıyor. Bu özellik siteye veya Cloudflare'e bağlanmadı.
+- Node çekirdek testleri, tarayıcıda CSV/video yükleme ve birlikte oynatma, video
+  bittikten sonraki davranış, 375 px mobil görsel kontrol ve yatay taşma kontrolü
+  başarılı. Gerçek fayda doğrulaması için **aynı uçuşa ait**, kullanım izni olan video
+  ve log çifti hâlâ gerekli; testteki Space Cat videosu yalnız arayüz QA içindi ve
+  prototipten kaldırıldı.
+
+## Faz 21.35 · Telefon bağlantıları ve kompakt açılış — CODEX — 28 Eylül 2026
+
+- Android telefon uygulamasının `watch.spacecat.space_cat_mobile` Google Play sayfası
+  ve iPhone uygulamasının `6800684750` App Store sayfası, resmî mağaza kayıtlarında
+  `Space Cat: Mission Terminal` olarak doğrulandı. Yerel web kodundaki bağlantılar doğru.
+- Kısa masaüstü pencerelerinde (900 CSS px ve altı) BIOS açılışından sonra sayfa,
+  `SPACE CAT` başlığını üst kenara hizalıyor. Yeterli kaydırma payı yalnız ana
+  ekranda bırakılıyor; bir terminal komutu çalışınca kaldırılıyor. Geniş/yüksek
+  masaüstü görünümü değişmedi; mobilde önceki başlık hizası korundu.
+- 1512×850 masaüstü, 390×844 telefon ve 1728×1050 büyük ekran yerel tarayıcıda
+  kontrol edildi. Mobil yatay taşma yok; sabit komut satırı görünür. 36 web testi,
+  Worker sözdizimi ve değişiklik biçimi kontrolü başarılı.
+
+**Yayın durumu:** Kullanıcı mevcut `web/` klasöründeki bekleyen değişikliklerin
+tamamını production'a alma kapsamını açıkça onayladı. Cloudflare Pages `main`
+dağıtımı başarılı (`61775875.spacecat.pages.dev`). Canlı `spacecat.watch` sayfasında
+Android/iPhone bağlantıları ve 1512×850 görünümde başlığın 6 CSS px üst hizası
+doğrulandı; sabit komut satırı görünür kaldı. Geçici tarayıcı viewport ayarı sıfırlandı.
+
+## Faz 21.36 · İlk Ekran Doğruluğu ve Kısa Telefon — CODEX — 28 Eylül 2026
+
+- 375×667 gibi kısa telefonlarda görev panelinin altındaki sayaç sabit komut satırının
+  arkasında kalıyordu. Mobilde aynı gerçek görev saatini roket çiziminden önce gösteren
+  tek bir ilk-ekran satırı eklendi; eski panel saati mobilde gizlendi. BIOS sonrası
+  `SPACE CAT` başlığı üstte, prompt altta kalmaya devam eder.
+- Kaynak takvimi `TBC` veya `HOLD` iken saniye hassasiyetli kesin T-0 izlenimi
+  kaldırıldı. Yaklaşık dakika düzeyinde `~T-… · TBC/HOLD` gösterilir; tarih geçerse
+  doğrulanmamış uçuş için sahte `T+` başlamaz. Sekme başlığı da `T-0 TBC` der.
+  Hero başlığındaki `LIVE` rozeti `DATA LINK` oldu: veri bağlantısı, teyitli fırlatma
+  olarak sunulmaz. Kesin/GO zamanlarda saniyelik geri sayım korunur.
+- Görev uplink'i gelmeden mobil saat `ACQUIRING T-0…` der. Hava satırı veri beklerken
+  `ACQUIRING FORECAST…`, tahmin yoksa `NO T-0 FORECAST` gösterir; CSS'in `hidden`
+  niteliğini yanlışlıkla geçersiz kılıp boş bir satır göstermesi düzeltildi.
+- `ENGAGE LIVE TRACK` artık tamamen kaybolarak yanıp sönmez; yalnız parlaklığı
+  değişir. Hareketi azalt tercihinde bu animasyon da kapanır.
+- Görev ve pad adları tek satırlık sert kesme yerine telefonda en çok iki satır,
+  masaüstünde tam metin olarak okunur. `PLAN EVT` etiketi/değeri arası açıldı.
+  ACCESS, telefon, saat ve dil bağlantıları mantıklı gruplandı; en dar ekranda dil
+  grubunun taşması önlendi. Yeni bir mağaza reklam bloğu eklenmedi.
+- Gerçek tarayıcıda 320×568, 375×667, 390×844 ve 800×900 kontrolleri yapıldı:
+  sayaç sabit prompt'un üstünde ve 320–390 px'de yatay taşma yok. Belirsiz saat,
+  gizli hava satırı ve CTA davranışı için koruma testleri eklendi.
+
+**Yayın durumu:** 36 web test dosyası, Worker sözdizimi ve `git diff --check`
+başarılı. Cloudflare Pages `main` dağıtımı tamamlandı
+(`0792ed4a.spacecat.pages.dev`). Canlı `spacecat.watch` 375×667 görünümünde
+sayaç (üst 178 CSS px) sabit prompt'un (üst 608 CSS px) üzerinde; yatay taşma
+yok. Gerçek `TBC` görevinde `~T-01:55 · TBC`, başlıkta `T-0 TBC`, panelde
+`DATA LINK` görüldü. Tarayıcı hata günlüğü boş; geçici test sekmesi kapatılıp
+viewport ayarı sıfırlandı.
+
+## Faz 21.37 · Uç durum ve kaynak-doğruluk denetimi — CODEX — 28 Eylül 2026
+
+- Ekran görüntüsü beklemeden ana sayfa, sekme saati, watchstander ve `track`
+  için TBC, HOLD, NO-GO, GO, T-0 sonrası belirsizlik, uçuş, nihai sonuç,
+  kaynakların T-0 uyuşmazlığı, öncesinde bildirilen uçuş ve eskimiş veri
+  durumları ayrı ayrı incelendi. `No Go`/`Not Ready` artık `Go` diye
+  sınıflandırılmıyor.
+- Önceki davranışta `GO` T-0'dan sonra ana sayfada roketi bekletirken `track`
+  model uçuşunu başlatabiliyordu; ayrıca T-0 öncesi son 10 saniyede ana sayfa
+  ateşleme çizimine geçebiliyordu. Artık iki görünüm de yalnız kaynaktan
+  `In Flight` geldiğinde sembolik ateşleme/uçuş yolunu çalıştırıyor. Beklemede
+  kurgu motor bildirimi ve sahte duman üretilmiyor.
+- TBC, HOLD ve NO-GO saniye hassasiyetli kesin geri sayım gibi sunulmuyor.
+  GO sonrası uçuş teyidi yoksa `T-0 PASSED · AWAIT STATUS`; tarihi/saati
+  kaynaklar uyuşmuyorsa veya veri eskiyse yaklaşık saat ve uyarı görünüyor.
+  `In Flight` henüz gelecekteki yayınlanmış T-0 ile çelişiyorsa uçuş
+  çizimi başlatılmadan kontrol uyarısı gösteriliyor. Tamamlanan görevde
+  saat yerine kaynak sonucu geliyor.
+- `PAD CAM` ifadesi gerçek kamera izlenimi verdiğinden `SYMBOLIC PAD` oldu.
+  T-0 geçmişken roketin fiziksel olarak rampada kaldığını söyleyen açıklama
+  düzeltildi: roket konumu bilinmiyor, sahne temsili. Bu açıklama tüm
+  desteklenen dillere uyarlandı. `track` ipucu da kesin “real countdown”
+  vaat etmek yerine kaynak T-0 takibini anlatıyor.
+- Statü duyarlı sayaç/CTA/watchstander/geçiş kontrolleri ve canlı sahnedeki
+  alev, duman, planlı olay ve yörünge kapıları için regresyon testleri
+  genişletildi. 36 web test dosyası başarılı. Yerel tarayıcıda 375×667
+  açılış/`track` denendi: yatay taşma yok, çıkış görünür, GO durumunda
+  model irtifa/hız sıfır ve etiket `SOURCE WATCH`.
+
+**Yayın durumu:** Cloudflare Pages `main` dağıtımı başarılı
+(`b909994e.spacecat.pages.dev`). Canlı `spacecat.watch` sayfasında gerçek RLL
+`TBC` durumunda `~T-00:46 · TBC`, `WATCH T-0 WINDOW`, `SYMBOLIC PAD`,
+`MODEL EVT` ve `RLL PRIMARY · SINGLE SOURCE` görüldü. Canlı 375×667 mobilde
+sayaç sabit prompt'un üzerinde, yatay taşma yok. `track` sahnesinde TBC için
+model irtifa/hız `0`, durum `SOURCE WATCH`; tarayıcı hata günlüğü boş.
+Geçici test sekmesi kapatılıp viewport ayarı sıfırlandı.
+
+## Faz 21.38 · Birden fazla görev ve geri sayım — CODEX — 28 Eylül 2026
+
+- Otomatik ana sahne seçiminde teyitli uçuş önceliklidir; ardından gelecekteki
+  GO geri sayımı, diğer gelecekteki takvimler ve sonuç/bekleme kayıtları gelir.
+  Saati geçmiş TBC, yaklaşan bir geri sayımı artık ana ekrandan uzaklaştıramaz.
+  Bir saat geçtiğinde yeni ağ isteğini beklemeden mevcut listeden yeniden seçim
+  yapılır. Bir GO takvimi, daha erken ama TBC olan takvimden önce gelir.
+- Ana sahnenin altına `OTHER COUNTDOWNS` eklendi: en çok üç diğer görev saati
+  mevcut hero saniye döngüsünde güncellenir. En çok iki HOLD/NO-GO/geçmiş T-0
+  kaydı `AWAITING STATUS` satırlarında kalır. `[BOARD]` bütün kayıtları açar.
+  Sayaç satırları kendi API isteğini veya ayrı zamanlayıcıyı oluşturmaz.
+- Görev satırına dokunmak ana sahneyi değiştirir; `SELECTED MISSION` ve `[AUTO]`
+  elle seçim durumunu belirtir. `[AUTO]` sistem önceliğine geri döner. Seçilen
+  görev güncel listeden çıkarsa seçim güvenli biçimde otomatiğe döner.
+- `track`/`focus` varsayılan olarak ana sahnedeki görevi izler. Numaralı seçimler
+  son gösterilen tabloya bağlanır; kaynak sıralaması veya geç LL2 doğrulaması
+  değişince başka roket açılmaz. Seçilmiş kayıt kaybolursa kullanıcıya bildirilir.
+- `next` ve `board` ana sayfanın statü duyarlı saat biçimini kullanır; geçmiş
+  TBC için yanıltıcı T+ üretmez. `board`, küçük telefonda okunabilecek satırlara
+  dönüştürüldü ve komut anındaki görüntü olduğu UTC `SNAPSHOT` etiketiyle belirtilir.
+- Altı görevli yerel tarayıcı senaryosu (üç GO, gelecek TBC, geçmiş TBC, HOLD),
+  görev seçimi, AUTO, `track` hedefi ve tablo kontrol edildi. 320×568,
+  375×667 ve 800×900 görünümünde yatay taşma yok. Uzun mobil görev adının
+  satır sınırının dışına taşıp araç satırıyla çakışması da giderildi.
+- `tools/test_web_parallel_missions.js`: öncelik, saat geçişi, kaybolan görev,
+  yeniden sıralanan kaynak, geç doğrulama ve numaralı seçimin korunması için
+  22 davranış kontrolü. Toplam 37 web test dosyası başarılı.
+
+**Yayın durumu:** Cloudflare Pages `main` dağıtımı tamamlandı
+(`159b3215.spacecat.pages.dev`). Canlı `spacecat.watch` ana sahnesinde Crew-13
+geri sayımı, diğer satırlarda Transporter 18, NROL-97 ve TBC etiketli NeonSat
+takvimi doğrulandı. 375×667 canlı görünümde yatay taşma yok; sayaçlar ilerliyor,
+tarayıcı hata günlüğü boş. Test sunucusu/sekmesi kapatıldı ve viewport sıfırlandı.
+
+## Faz 21.39 · Sayaç ve kaynak güncelliği ayrımı — CODEX — 28 Eylül 2026
+
+- 30 dakikalık veri yaşı eşiği artık GO/teyitli uçuş saatini dakika seviyesine
+  indirmiyor. Sayaç son kaynak T-0 değerine göre saniyeli akar; bu, canlı telemetri
+  veya yeni bir kalkış teyidi anlamına gelmez. DATA satırı, başlık ve kaynak
+  doğrulama alanı eski kaydı belirtmeye devam eder. TBC, HOLD, NO-GO, kaynak
+  çelişkisi ve teyitsiz geçmiş T-0 güvenlik kuralları korunur.
+- Yenileme tarihi snapshot zamanına ve görev yakınlığına bağlıdır. Geç gelen LL2
+  verisi, görev seçimi veya aynı Cloudflare snapshot'ı süreyi baştan başlatmaz.
+  Sessiz periyodik yenileme bellek/yerel ana kaynak önbelleğini aşar, LL2'nin
+  mevcut kota korumasını ve Worker ortak önbelleğini korur; cache-busting yoktur.
+- Gizli sekmede istek atılmaz; tekrar görünür olduğunda gecikmiş yenileme ilk
+  tick'te yapılır. Aynı eski yanıt/hata için tekrar denemeler en az iki dakika
+  aralıklıdır. Devam eden istek çoğaltılmaz; kaldırılmış hero'ya yanıt uygulanmaz.
+- DATA LINK/CACHED DATA göstergesi artık sadece render sırasında değil, her
+  tick'te veri yaşıyla birlikte güncellenir. Sayaç açıklaması son yayınlanmış
+  T-0'a göre hesaplandığını belirtir.
+- `tools/test_web_refresh_clock.js`: 21 deterministik kontrol; yaşlı edge
+  snapshot'ı, render, gizli sekme/dönüş, hata, yavaş istek, toparlanma ve watch
+  modu dahil. 38 web test dosyası başarılı; Worker sözdizimi/diff kontrolü temiz.
+  Yerel tarayıcıda 31–32 dakikalık fixture ile saniyeler akarken CACHED DATA
+  doğrulandı. 375×667 görünümde yatay taşma ve konsol hatası yok.
+
+**Yayın durumu:** Cloudflare Pages `main` dağıtımı tamamlandı
+(`89314d8c.spacecat.pages.dev`). Canlı `spacecat.watch` yeni yenileme kodunu
+sunuyor. Tarayıcıda saniyeli `T- 02:23:55:56`, `DATA AGE 0m · LL2 0m` ve
+`DATA LINK` doğrulandı; hata günlüğü boş. Yerel test sunucusu kapatıldı.
+
+## 13 Ekim 2026 · Search Console alt alan adı düzeltmesi — CODEX
+
+- 12 Ekim bildirimi ana terminale değil, tek bir
+  `http://gdelt.spacecat.watch/support.html?from=AppAgg.com&...` adresine aitti.
+  R2 kopyası Terella destek sayfasıdır; `canonical` etiketi eksikti.
+- Cloudflare `gdelt-public/support.html` dosyasına
+  `https://terella.spacecat.watch/support` standart adres etiketi yayımlandı.
+  R2 dosyası önce `/private/tmp/terella-support-before-20261013.html` olarak
+  yedeklendi. Yayında yalnız bu etiket değişti; metin ve veri hattı korunuyor.
+- Terella deposundaki `scripts/build-store.mjs` ve üretilmiş
+  `assets/store/support.html` aynı etiketi koruyacak şekilde güncellendi.
+  R2 geri okuma, HTTP/AppAgg parametreli ve sade HTTPS URL kontrolleri geçti;
+  hedef Terella destek adresi 200 yanıt veriyor. Space Cat Pages dağıtımı yapılmadı.
+- Search Console panelindeki `DÜZELTMEYİ DOĞRULA` işlemi başlatılmadı:
+  mevcut araç setinde tarayıcı kontrolü bulunmuyor. Bildirimin düzelmiş görünmesi
+  Google'ın tekrar taramasını bekler; panel doğrulaması bu beklemeyi başlatabilir.
+
+## 1 Kasım 2026 · Ücretsiz fırlatma akışı — CODEX
+
+- Kullanıcı Premium aboneliğin ödeme sorunu nedeniyle devam etmediğini bildirdi
+  ve ücretsiz API kullanımını onayladı. Canlı ana endpoint ilk kontrolde hâlâ
+  200 dönüyordu; kesinti varsayılmadı, abonelik bağımlılığı kaldırıldı.
+- `/api/launches/upcoming?schema=3`, RocketLaunch.Live'ın anahtarsız
+  `json/launches/next/5` akışını kullanır. Şema, RLL kimlikleri, URL, kaynak
+  atfı ve 5/10/30 dakika edge cache korunur; envelope `access: public` bildirir.
+  Yeni cache anahtarı eski premium snapshot ile karışmayı engeller.
+  Worker artık hiçbir yolda `ROCKETLAUNCH_API_KEY` okumaz veya göndermez.
+- Ücretsiz cevapta `valid_auth:false` normaldir. İlk canlı kontrol, eski premium
+  doğrulama kontrolünün bunu reddettiğini ortaya çıkardı; kontrol kaldırıldı,
+  gerçek cevapla yeniden doğrulandı ve bu durum regresyon fixture'ına eklendi.
+  Son yayın sonrası canlı endpoint 200/public/şema 3 ve dört kesin T-0 kaydı
+  verdi. Beşinci kaydın kesin saati yoksa listeye uydurma saat eklenmez.
+- Slug ile paylaşılan görevler aynı ücretsiz snapshot içinden tam eşleşmeyle
+  bulunur. Listeden çıkan geçmiş görevler için ücretli arşiv sorgusu yapılmaz;
+  kayıp görev başka uçuşla değiştirilmez. Bu, ücretsiz kapsamın açık sınırıdır.
+- Koordinatsız kayıtlarda `Number(null)` nedeniyle 0°,0° hava durumu sorgulanması
+  önlendi. Eksik hava durumu tahmin edilmez; web LL2 koordinat zenginleştirmesini
+  kullanabilir. Telefonun kaynak alanı eksikse boş kalır.
+- Botun Premium kaynak etiketi, sağlık kaydı ve debug mimarisi public olarak
+  düzeltildi. LL2 doğrulaması, kota/backoff ve mevcut cron korunur. Telefon
+  uygulamasının endpoint ve şema sözleşmesi değişmedi; yeni binary gerekmedi.
+- 39 web test dosyası, bot güvenlik/hikâye kontrolleri ve Flutter
+  `mission_repository_test.dart` içindeki 8 kontrol geçti. Yeni public schedule
+  testi anahtarsız/eskimiş anahtarlı kullanım, önbellek, eksik koordinat, HEAD,
+  kaynak kesintisi, bozuk JSON ve toparlanmayı kapsar.
+
+**Yayın:** Pages `786ed770.spacecat.pages.dev`; bot sürümü
+`14c4e540-4a03-46f1-aa76-b772e22422ee`. Web/telefon ortak adresinde canlı public
+cevap doğrulandı. Bot debug yüzeyi yeni ücretsiz mimariyi gösteriyor; manuel
+üretim paylaşımı başlatılmadı. Yerel anahtarlar ve mevcut cloud secret silinmedi.
+
+## 2 Kasım 2026 · START.HERE ve bölüm toplamları — CODEX
+
+- Kapsam: önceki önerilerin öncelikli 1 ve 4. maddeleri yalnız web sitesine
+  uygulandı. Telefon/saat uygulamaları, hero bilgi sırası, vardiya karşılaması
+  ve paylaşım görseli bu fazda değiştirilmedi.
+- Başlığın alt satırına, DOS diline uygun `[START.HERE]` düğmesi eklendi. Mutlak
+  `cat /home/visitor/START.HERE` komutunu mevcut parser ile çalıştırır; bulunduğu
+  dizin sonucu değiştirmez. Mevcut üç rotadaki `next`, `iss`, `tree /library`
+  eylemleri dokunarak çalışır. Düğme en az 44px dokunma alanına sahiptir;
+  satırı flex-wrap kullanır. Aria açıklaması sekiz dilde, komutlar değişmezdir.
+- `/engagement.js` yalnız beş sabit kategoriyi sayar: `first_command`,
+  `start_here`, `track_started`, `library_opened`, `game_started`. İlk komut
+  operatörün klavye veya komut düğmesinden kabul edilen komutudur; otomatik
+  başlangıç komutları bunu tetiklemez. Takip gerçek görevle açılınca, oyunlar
+  gerçekten başlayınca sayılır. Ping-Pong dahil gizli simülasyonlar ölçülmez.
+- Tekilleştirme sadece sayfa belleğindedir: aynı kategori sayfa başına bir kez.
+  Kimlik, cookie, local/sessionStorage, ham komut, dosya yolu, kullanıcı mesajı,
+  skor, koordinat ve gezinme geçmişi gönderilmez. Fetch credentials/referrer
+  göndermez; DNT/GPC durumunda kapalıdır. Yerel/preview hostlarda kapalıdır.
+- Same-origin POST `/api/engagement`, yalnız tam bir `event` alanı ve beş enum
+  kabul eder; gövde gerçek bayt sayısıyla 96 byte sınırına sahiptir. Başka origin,
+  serbest metin/ek alan ve yanlış yöntem reddedilir. Bağlama yoksa/hata varsa
+  ölçüm başarısız sayılır; istemci terminali engellemez ve yeniden deneme yapmaz.
+- Pages production'a `ENGAGEMENT` Analytics Engine bağlaması eklendi; veri
+  kümesi `spacecat_engagement`. Sadece kategori, sürüm ve 1 sayacı yazılır;
+  IP/UA/referrer ve istek başlıkları veri kümesine kopyalanmaz. Preview'a bağlama
+  eklenmedi; diğer ortam değişkenlerinin adları korundu. Ücretli plan açılmadı.
+  Cloudflare Analytics Engine kayıtları üç ay tutar; gizlilik metni güncellendi.
+- `node tools/read_web_analytics.js --engagement --json`, mevcut salt okunur
+  Analytics kimliğiyle 7/30 günlük örnekleme ağırlıklı kategori toplamlarını
+  okur. Bu toplamlar tekil insan, oturum veya ziyaret dönüşüm hunisi değildir;
+  DNT/GPC, engellenen istekler ve otomasyonlar sonucu etkileyebilir. Ölçüm
+  başlangıcı 2 Kasım 2026; geçmiş kullanım yeniden oluşturulamaz.
+- 40 web test dosyası geçti. Yeni davranış testi 35 kontrol içerir: privacy
+  tercihleri, tekilleştirme, başarısız ağ, origin/gövde sınırı, sabit payload,
+  eksik bağlama, START.HERE aksiyonları ve kütüphane yol sınırları dahil.
+  Docking simülasyonu prototiple aynı kalır; yalnız ölçüm hook'u farkı testte
+  açıkça ayrılır. Bu oturumda tarayıcı kontrol aracı bulunmadığından görsel
+  masaüstü/mobil tarayıcı kabulü yapılmadı; mobil gate ve dil testleri geçti.
+
+**Yayın:** Pages `b22fc463.spacecat.pages.dev`; canlı `spacecat.watch` ana sayfa,
+script ve güncel privacy metni 200. Başka origin POST 403, geçerli POST 204.
+SQL raporunda `start_here: 1` görüldü: bu ilk nokta teknik yayın kontrolümüzdür,
+gerçek ziyaretçi iddiası değildir. Manuel tekrar test olayı gönderilmedi.
+
+## 2 Kasım 2026 · ISS ve komut çıktısının görünür alana gelmesi — CODEX
+
+- Kullanıcı `iss` çalıştırınca haritanın ekranın altında kaldığını bildirdi.
+  Kök neden: `experienceStart` önce `state.busy=true` yapıyor, ortak `scroll()`
+  ise busy durumunda hem başta hem animation-frame callback'inde kapanıyordu.
+  Bu yüzden sonradan eklenen ISS sahnesine hiç kaydırılmıyordu.
+- Yeni baskın sahne DOM'a eklenince ortak çıktı takipçisi sahneyi seçer. ISS,
+  sinema, canlı takip, Dünya/deep-space, VGA ve lander aynı reveal mantığını
+  kullanır. Sabit Mission Focus arka plan sayfasını kaydırmaz. `track` içindeki
+  ayrı scrollIntoView yolu da bu ortak, kullanıcı takip tercihine uyan yola alındı.
+- Görünür sınırlar `visualViewport` offset/yükseklik ve sabit komut çubuğunun
+  gerçek üst konumuyla hesaplanır. Kısa komut çıktısı çubuğun üstünde tamamen
+  görünür tutulur; uzun çıktı (`help` gibi) başından açılır. Asenkron sahne
+  henüz yokken yükleme mesajı da görünür tutulur. Keyboard/chrome/dock boyutu
+  değişince aynı hesap yenilenir; per-frame kaydırmalar birleştirilir.
+- ISS ilk harita karesini hemen çizer; 500ms interval'i beklemez. Kaynak isteği
+  sürerken `acquiring signal` gösterilir. ISS veri kaynağı/yenileme hızı değişmedi.
+- Kullanıcının wheel/touch ile geçmiş okuması takibi durdurmaya devam eder.
+  Yeni komut veya sahne takibi yeniden başlatır. `home` ise takip durumunu
+  temizler; açılış başlığına hizalamayı sonradan iptal eden kaydırma yapmaz.
+- Sahne kapanınca komut çubuğu ve caret yeniden hesaplanır. Masaüstünde input
+  odağı `preventScroll` ile geri gelir; mobilde klavye zorla açılmaz.
+- 41 web test dosyası geçti. Yeni davranış testi üretim `el`, scroll, kernel ve
+  `issLive` fonksiyonlarını geometri/animation-frame fixture'ıyla çalıştırır:
+  busy ISS, ilk kare, gecikmiş sahne, manuel geçmiş, Mission Focus, visualViewport,
+  mobil çıkış ve masaüstü odak dönüşü için 20 kontrol. Bu oturumda gerçek
+  masaüstü/mobil tarayıcı görsel kabulü yapılamadı; sayısal davranış ve mevcut
+  mobile/focus/dock regresyonları doğrulandı.
+
+**Yayın:** Pages `dc0e33cb.spacecat.pages.dev`; canlı `spacecat.watch` 200
+yanıtında ortak reveal, busy sahne desteği, anında ISS ilk karesi ve mobilde
+klavyeyi zorlamayan çıkış kodu doğrulandı. Worker/API/ücretsiz veri akışı korunur.
+
+## 3 Kasım 2026 · Listening Room / gerçek uydu kaydı — CODEX, yerel prototip
+
+- `prototypes/satellite-listening/` ayrı tutuldu; web, Worker ve yayın değişmedi.
+  Yerel önizleme: `node prototypes/satellite-listening/server.mjs`, port 8901.
+- SatNOGS observation API ile ISS #3589954 kaydı doğrulandı: KS1G #618,
+  observer ks1g, 145.800 MHz FM; 5 Şubat 2021 17:41:11 UTC. Resmî API'nin
+  gösterdiği Internet Archive OGG dosyası indirildi; ffprobe: mono 48 kHz,
+  487.172 saniye. Tarayıcı uyumu için aynı tam kayıt MP3'e çevrildi; kesme,
+  müzik, sentetik konuşma veya filtre yok. Ham RF I/Q olduğu iddia edilmez.
+- Kaynak/yer istasyonu, gözlem ve arşiv bağlantıları, SatNOGS'un CC BY-SA 4.0
+  veri lisansı ve dönüşüm notu ekranda. Ses kopyaları aynı lisans altında.
+  Dosya süresi ile gözlemin planlanan 491 saniyelik penceresi farklıdır;
+  yaklaşık UTC oynatma konumu bu farkı gizlemez. Konuşmacı kimliği ileri sürülmez.
+- Gerçek ses FFT'sinden ASCII spektrogram: logaritmik 80–6000 Hz audio ölçeği,
+  yeşil–amber yoğunluk hücreleri, solan geçmiş. Yeni istek üzerine min/max dalga
+  biçimi, tepe ses frekansı ve RMS dijital dBFS okumaları eklendi. RF gücü,
+  Doppler, telemetri, gerçek zamanlı alım veya rastgele sinyal efekti değildir.
+- Oynat/duraklat, geri sar, seek ve ses seviyesi; kullanıcı başlatmadan ses yok.
+  Web Audio gain %35; mobil element-volume kısıtına bağımlı değil. ESC/Space,
+  arka plana geçince duraklatma, timeout, gecikmiş audio-unlock iptali ve
+  azaltılmış harekette manuel SAMPLE. Duraklatınca görsel de donar.
+- Runtime'da haricî API, ücret, polling, mikrofon, analitik veya kalıcı kimlik yok.
+  Sabit dosya allowlist'li loopback server byte-range destekler; repo/anahtar
+  dosyaları sunulmaz. HTTP 200 / ses range 206 / izin dışı yol 404 doğrulandı.
+- `node tools/test_satellite_listening.mjs` geçti: sessizlik/NaN/FFT ölçeği,
+  waveform/RMS, kaynak sözleşmesi ve gerçek controller'ın DOM/media fixture'ında
+  play/pause/seek/rewind, hidden-tab, WebAudio'suz fallback ve unlock iptali.
+  Syntax kontrolleri geçti. Tarayıcı kontrol aracı yok: gerçek cihaz görsel/ses
+  kabulü ve konuşmaların duyulabilirliği test edilmiş gibi sunulmadı.
+
+**Yayın yok.** Kullanıcının değerlendirmesi için yalnız yerel prototip.
+Terminal entegrasyonu kabulden sonra mevcut experience kernel/audio ownership
+ve açıkça simüle edilen mevcut `listen` komutundan ayrım gerektirir.
+
+## 3 Kasım 2026 · Listening Room terminal entegrasyonu ve yayın — CODEX
+
+- Kullanıcı prototipi onaylayıp canlıya alınmasını istedi. `web/listening/`
+  production sürümü eklendi; ilk prototip ayrı tutulur. Yalnız 5.85 MB MP3
+  yayınlanır; 16.96 MB orijinal OGG için kaynak arşive bağlantı korunur.
+- `listen iss` gerçek arşiv kaydını açar. Varsayılan/Voyager hedefleri önceki
+  açıkça sentetik alıcıya gider. Yeni ana help komutu veya otomatik ses yok.
+  `/observatory/radio/recordings` altında README.TXT, ISS-3589954.TAPE ve
+  SOURCES.TXT; dosyalardaki PLAY aksiyonu yalnız sabit `listen iss` çalıştırır.
+- Terminal içinde same-origin frame, experience kernel'de ARCHIVE/dominant/audio
+  sahibi olarak açılır; radio ambiyansı ortak kernel yoluyla durur. ESC, üst
+  çıkış düğmesi, iframe içi RETURN ve alt meşgul satırına dokunma kapatır.
+  Kapanışta frame kaldırılır; media/context ve listener'lar bırakılmaz.
+- Frame yüksekliği içerikten ölçülür: iç içe sabit boylu scroll alanı yerine
+  terminal sayfasıyla kayar. Resize/exit postMessage hem origin hem tam source
+  window ile denetlenir; yükseklik sonlu ve 300–4000 px aralığında sınırlandırılır.
+- Yalnız `/listening/` ve `/listening/index.html` SAMEORIGIN / frame-ancestors
+  self alır. Terminal ve diğer kaynaklar DENY / none politikasını korur.
+  Açıklayıcı giriş sekiz dilde; teknik terminal etiketleri ve kaynak kaydı korunur.
+  Alt sayfa noindex,follow ve self-canonical taşır. Doğrudan da kullanılabilir.
+- `tools/test_web_listening.js` dosya/lisans, iframe güvenlik sınırı, gerçek
+  listeningStart kernel akışı, sahte-origin/source reddi, resize, tek seferlik
+  çıkış ve kaynak temizliğini doğrular. Eski deep-space testi yeni hedef
+  ayrımına uyarlandı. 42 web test dosyası + prototip controller/FFT testi geçti.
+
+**Production:** `c40db87f.spacecat.pages.dev`; `https://spacecat.watch/` içinde
+yeni komut doğrulandı. `/listening/` 200/SAMEORIGIN, JS modülleri
+application/javascript ve 200, CSS 200; MP3 ilk 1024 bayt 206,
+`Content-Range: bytes 0-1023/5846732`, audio/mpeg ve ID3 imzası doğrulandı.
+Diğer sayfaların DENY politikası korunur. Tarayıcı kontrol aracı olmadığından
+masaüstü/mobil production görsel/ses QA'sı yapılmış gibi sunulmaz.
+
+Kullanıcı ayrıca Reddit paylaşım fikri istedi; yalnız kısa taslak sunulur.
+Bu yayının ardından Reddit'e henüz gönderi/yorum atılmadı.
+
+## 15 Kasım 2026 · Otomatik X görev hikâyeleri + sakin takip bağlantısı — CODEX
+
+- Botun kök metni kaynak açıklamasındaki amaç cümlesiyle veya muhafazakâr görev
+  kategorisiyle başlar; belirsiz yük için bilgi eksikliği açıkça söylenir. Kalıcı UTC
+  tarih/saat, GO/TBC ve zaman değişikliği uyarısı korunur. Unicode için muhafazakâr
+  280 ağırlık bütçesi; kontrol karakterleri, etiket ve istenmeyen mention/link temizliği.
+- 1200×675 yerel PNG kartında CREW, LUNAR, SCIENCE, COMMS ve genel MISSION için
+  farklı sembolik çizimler. Tarih/UTC büyük; kaynak güveni küçük; uzun görev adı
+  çizimle çakışmadan iki satır. Geri sayım paylaşım anını ifade eder, canlı görsel
+  değildir. HOLD/scrub/sonuç başlıkları ayrı, sonuç kartında sahte T-0 yok.
+- `web/index.html`: gerçek görev takibinin normal veya erken çıkışında tek seferlik
+  `RELAY / Mission updates on X · @spacecatwatch` bağlantısı. `track` ve `focus`
+  aynı çıkış yolunu kullanır. Açılış, sinema/demo ve help'e promosyon eklenmedi.
+  EN/TR/ES/FR/JA/DE/RU/ZH açıklamaları, 44px dokunma alanı ve klavye focus görünümü.
+  Açılan yalnız X profili; takip işlemi kullanıcıya aittir. Embed, popup, depolama,
+  otomatik takip, yeni ölçüm olayı veya ücretli AI/render servisi yok.
+- Cron, gönderi eşikleri, dedup/thread anahtarları, X bütçe ayarları, veri sağlayıcı
+  aralıkları ve doğrulama güvenlik kapıları değiştirilmedi. Metinler linkless kalır.
+- Test: 43 web test dosyası geçti; bot story 57, security 12 kontrol geçti;
+  `git diff --check` temiz. Kart örnekleri görsel incelendi. Yerel tarayıcı gerçek
+  LL2 görevinde `track`→çıkış yolunu ve 375×812 görünümü doğruladı (fiziksel telefon
+  testi değildir). Yerel statik sunucuda primary endpoint olmadığı için LL2 fallback
+  kullanıldı; üretim kaynağı ayrıca kontrol edildi. Test sunucusu kapatıldı.
+- Yayın: Pages `5c762b2b.spacecat.pages.dev`; bot Worker
+  `133220a2-386d-4588-aa26-a27013257433`. Canlı ana sayfa 200 ve yerel index ile
+  birebir aynı; `dry=1` 200/ok, RLL public sağlıklı. Manuel tweet gönderilmedi.
+- Sağlık notu: LL2 paylaşımlı çıkışta 429 (55 ardışık başarısızlık, cache yok)
+  raporluyor; backoff korunuyor. Bu yüzden GO/kalkış/sonuç için LL2 teyidine dayanan
+  bildirimler teyit gelene kadar çıkmayabilir. Yeni kartın gerçek X media upload
+  teslimi bu turda test edilmedi; uygun otomatik görev eşiğinde kontrol edilmeli.
+
+## 15 Kasım 2026 · Yalnız botta LL2 opt-in anahtarı — CODEX
+
+- Kullanıcı LL2'nin botta kapatılmasını, webde yedek kalmasını istedi.
+  `bot/wrangler.toml` `[vars] LL2_VERIFY_ENABLED = "false"`; yalnız tam `"true"`
+  değeri doğrulamayı açar. Ayar yokken/yanlışken kapalı kalır.
+- `getVerificationData` önünde erken dönüş: LL2 fetch, KV doğrulama-cache okuması
+  ve doğrulama yazımı yok; eski GO/flight cache kullanılmaz. `force=1` kapatma
+  anahtarını aşamaz. Tarihsel cache/health silinmez; debug ekranı bunların aktif
+  doğrulama olmadığını açıkça bildirir ve `ll2VerificationEnabled:false` gösterir.
+- Yeniden açma: ayarı `"true"` yap, yalnız `bot/` Worker'ını mevcut deploy yöntemiyle
+  yayınla; önce debug ve dry-run kontrol et. Backoff ve mevcut tazelik sınırları
+  korunur. Web fallback, X sırları, cron, dedup/thread kayıtları değişmez.
+- `test_bot_ll2_switch.js`: varsayılan/yanlış değerler, force interlock, taze GO
+  cache yok sayımı, RLL T-60 devamı, TBC'den T-10 çıkmaması, yeniden açınca cache/
+  ağ yolu ve backoff test edildi. Bot story 57, security 12 ve public schedule 20
+  kontrolleri geçti. Web index/worker SHA-256 değerleri tur başı/sonu aynı.
+- Bot production: `1bb3ebcb-4b41-4776-a6b8-3140348f4ec3`.
+  Canlı debug 200/`ll2VerificationEnabled:false`; `dry=1&force=1` 200/ok,
+  `rll-primary` ve `disabled by configuration (cache ignored)` doğrulandı.
+  Web deploy edilmedi; manuel gerçek X gönderisi atılmadı.
+
+## 20 Kasım 2026 · X görev zincirinde değişen takvimi düzeltme — CODEX
+
+- Kullanıcı son durum incelemesinde belirlenen erteleme bildirim eksikliğinin
+  giderilmesini onayladı. Yalnız `bot/src/index.js` davranışı değiştirildi.
+- Canlı RLL primary programı, mevcut thread ve gelecekteki TBC/GO/HOLD görevi
+  varsa son yayımlanan UTC ile karşılaştırılır. Fark en az 15 dakika ve yeni
+  saat en az 10 dakika aralıklı iki kontrolde aynı olmalı. Erteleme ve öne alma
+  desteklenir; geri dönüş veya yeni oynama bekleyen teyidi sıfırlar.
+- Düzeltme yalnız aynı thread'e reply; yeni root/media yok. Görev başına altı
+  saatte bir sınır, başarısız/ambiguous X yanıtında bir saat retry aralığı.
+  201+post id alınmadan yeni saat yayımlandı sayılmaz. Tek çalıştırmada düzeltme
+  denendiyse aynı görev için ek countdown gönderilmez. Mevcut sent/thread
+  anahtarları ve 15 dakikalık cron korunur; LL2 kapalıdır.
+- `schedule:v1:{encoded mission id}` state, rootId ve son yayımlanan saati
+  saklar. Yeni normal T-180/T-60/T-10 gönderileri de bu kaydı günceller. Eski
+  thread kayıtlarında net alanı bulunmadığı için önceki saat tahmin edilmez:
+  bir defalık `LATEST SCHEDULE` güncel programı verir. Sonraki değişikliklerde
+  eski/yeni UTC açıkça yazılır; kalkış gerçekleştiği iddia edilmez.
+- Cache/standby kaynakları, geçmiş/geçersiz net, uçuş/sonuç/scrub durumları ve
+  anonim TBD/Unknown isimleri düzeltme üretmez. İsim tabanlı eski thread'lerin
+  anonim görevleri karıştırmaması için bu ek akış güvenli biçimde pas geçer.
+- `test_bot_schedule_updates.js` eşik, teyit, cooldown, geri dönüş, ileri/geri
+  tarih, legacy başlangıç, dry-run state yazmaması, retry, thread ve Unicode
+  bütçesi senaryolarını doğruladı. Bot story 57, security 12, LL2 switch paketi
+  ve diff kontrolü geçti. Mevcut isolate-level coalescing korunur; KV dağıtık
+  atomik kilit değildir, bu çalışma yeni bir exactly-once garantisi vermez.
+- Yayın: `99fb3128-1e77-4b45-8eac-45cff5358c7d`; web deploy edilmedi.
+  Manuel gerçek tweet gönderilmedi; uygun cron gözlemlerinde otomatik uygulanır.
+  Canlı debug 200/LL2 false ve dry-run 200/ok: USSF-317 için
+  `DRY would confirm schedule ... 2026-11-21 02:32 UTC` gözlendi.

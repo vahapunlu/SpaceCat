@@ -20,6 +20,10 @@ ok(worker.includes('cleanPath === "/api/cosmos/apod"'), 'APOD metadata endpoint 
 ok(worker.includes('cleanPath === "/api/cosmos/apod-image"'), 'APOD image proxy is routed');
 ok(worker.includes('env && env.NASA_API_KEY'), 'APOD supports a private NASA key binding');
 ok(worker.includes('"DEMO_KEY"'), 'APOD has a zero-configuration low-volume fallback');
+ok(worker.includes('function validPublicApodDate(value, nowMs = Date.now())'), 'public APOD history has a bounded request window');
+ok(worker.includes('31 * 24 * 60 * 60 * 1000'), 'APOD public history is limited to 31 days');
+ok((worker.match(/validPublicApodDate\(requestUrl\.searchParams\.get\("date"\)\)/g) || []).length === 1,
+  'APOD image proxy enforces the same public date window');
 ok(worker.includes('epicArchiveUrl(date, image)'), 'EPIC archive URL is constructed from validated fields');
 ok(worker.includes('/^epic_1b_\\d{14}$/'), 'EPIC frame identifiers are allowlisted');
 ok(worker.includes('type.toLowerCase().startsWith("image/")'), 'image proxy rejects non-image payloads');

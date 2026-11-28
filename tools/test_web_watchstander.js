@@ -47,8 +47,11 @@ equal(api.watchCondition(mission(24 * 60), now, null).code, 'NOMINAL', 'distant 
 equal(api.watchCondition(mission(5 * 60), now, null).code, 'LAUNCH_DAY', 'six-hour watch opens');
 equal(api.watchCondition(mission(45), now, null).code, 'PRIORITY', 'T-60 priority window');
 equal(api.watchCondition(mission(5), now, null).code, 'FINAL', 'T-10 final count');
-equal(api.watchCondition(mission(-5), now, null).code, 'ASCENT', 'T+ ascent channel');
+equal(api.watchCondition(mission(-5), now, null).code, 'PENDING', 'past T-0 GO awaits source flight confirmation');
+equal(api.watchCondition(mission(-5, 'In Flight'), now, null).code, 'FLIGHT', 'only source-confirmed flight opens flight channel');
+equal(api.watchCondition(mission(5, 'In Flight'), now, null).code, 'CHECK', 'future T-0 with flight status asks for schedule verification');
 equal(api.watchCondition(mission(30, 'Hold'), now, null).code, 'HOLD', 'hold overrides countdown');
+equal(api.watchCondition(mission(30, 'No Go'), now, null).code, 'NO_GO', 'no-go overrides countdown');
 equal(
   api.watchCondition(mission(120, 'TBC'), now, null).code,
   'UNCONFIRMED',

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="referrer" content="no-referrer">
+  <title>SPACE CAT :: Listening Room</title>
+  <link rel="canonical" href="https://spacecat.watch/listening/">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="receiver.mjs"></script>
+</head>
+<body>
+<main>
+  <header><p class="eyebrow">SPACE CAT / SIGNAL ARCHIVE</p><h1>THE SKY WAS TALKING.</h1><p class="subtitle">We kept the tape.</p><p id="intro" class="instrument-note">Real recorded reception. Not a live receiver. Press PLAY to listen.</p></header>
+  <section class="reception" aria-label="Recording provenance">
+    <pre class="dish" aria-hidden="true">      .       *
+           .
+       \       /
+        \_____/
+         \___/
+          \|/
+           |
+        ___|___
+       /_______\
+     RX ONLY / EARTH</pre>
+    <dl>
+      <div><dt>TARGET</dt><dd>ISS (ZARYA) / NORAD 25544</dd></div>
+      <div><dt>TUNED</dt><dd>145.800 MHz · FM</dd></div>
+      <div><dt>STATION</dt><dd>KS1G · SatNOGS #618</dd></div>
+      <div><dt>RECORDED</dt><dd>05 FEB 2021 · 17:41:11 UTC</dd></div>
+      <div><dt>MODE</dt><dd class="amber">ARCHIVE PLAYBACK / NOT LIVE</dd></div>
+    </dl>
+  </section>
+  <section class="instrument" aria-label="Audio analysis">
+    <div class="instrument-head"><span>AUDIO SPECTROGRAM</span><span id="state" role="status">TAPE READY</span></div>
+    <pre id="spectrum" aria-hidden="true"></pre>
+    <div class="axis" aria-hidden="true"><span>80 Hz</span><span>600 Hz</span><span>6 kHz</span></div>
+    <div class="readouts" aria-label="Recorded audio measurements"><span>PEAK <b id="peak">— Hz</b></span><span>RMS <b id="level">— dBFS</b></span><span class="legend">QUIET <i class="p2">░</i><i class="p5">▒</i><i class="p7">▓</i><i class="p9">█</i> STRONG</span></div>
+    <div class="scope-head">WAVEFORM / RECORDED AUDIO AMPLITUDE</div>
+    <pre id="waveform" aria-hidden="true"></pre>
+    <p class="instrument-note">Frequency → · Time ↓ · Analysis of recorded audio, not raw RF or spacecraft telemetry.</p>
+  </section>
+  <section class="transport" aria-label="Playback controls">
+    <div class="buttons"><button id="play" type="button">[ PLAY TAPE ]</button><button id="stop" type="button">[ REWIND ]</button><button id="snapshot" type="button">[ SAMPLE ]</button><span id="clock">00:00 / --:--</span></div>
+    <label class="seek-label" for="seek">TAPE POSITION <span id="utc">17:41:11 UTC</span></label>
+    <input id="seek" aria-label="Recording position in seconds" type="range" min="0" max="1" step="0.1" value="0" disabled>
+    <div class="volume"><label for="volume">VOLUME</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.35"><span>Start low. Radio noise can be sharp.</span></div>
+    <p id="message" role="status">Press PLAY. No microphone, antenna or account required.</p>
+    <audio id="audio" preload="none" src="assets/iss-3589954.mp3"></audio>
+    <noscript><p>JavaScript is off. <a href="assets/iss-3589954.mp3">Open the recording directly</a>.</p></noscript>
+  </section>
+  <details><summary>[ OPEN SOURCE LOG ]</summary>
+    <p>Real ground-station recording, not a generated soundscape. The observation identifies an FM voice transmitter; reception can include noise, fading and silence. No transcript or speaker identity is claimed.</p>
+    <p>Credit: KS1G / observer ks1g, SatNOGS Network &amp; Libre Space Foundation. Observation <a href="https://network.satnogs.org/observations/3589954/" target="_blank" rel="noopener noreferrer">#3589954</a>, recorded 2021-02-05, 17:41:11–17:49:22 UTC. Downloaded from its <a href="https://archive.org/download/satnogs-observations-003580001-003590000/satnogs-observations-003589001-003590000.zip/satnogs_3589954_2021-02-05T17-41-11.ogg" target="_blank" rel="noopener noreferrer">Internet Archive copy</a>.</p>
+    <p>Audio: <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>, under SatNOGS' published data policy. Full recording transcoded from mono Vorbis to MP3 for playback compatibility; no cuts, added voices, music or denoising. The encoded file lasts about 8:07; the observation's scheduled window is 8:11. The playback clock is relative to the file, not a sample-accurate RF timestamp.</p>
+    <p>Audio analysis uses this browser's Web Audio engine. The frequency scale is audio Hz, not the 145.800 MHz receiver band. No data is sent to a satellite. Independent experiment; no affiliation or endorsement implied.</p>
+    <p><a href="https://archive.org/download/satnogs-observations-003580001-003590000/satnogs-observations-003589001-003590000.zip/satnogs_3589954_2021-02-05T17-41-11.ogg" target="_blank" rel="noopener noreferrer">[ ORIGINAL OGG ]</a> · <a href="assets/iss-3589954.mp3">[ MP3 COPY ]</a> · <a href="https://wiki.satnogs.org/Artifacts" target="_blank" rel="noopener noreferrer">[ HOW SATNOGS AUDIO WORKS ]</a></p>
+  </details>
+  <footer>visitor@spacecat:/observatory/radio/recordings$ <span class="cursor">▌</span><span class="hint">SPACE play/pause · ESC / EXIT</span><a id="return" href="/">[ RETURN TO TERMINAL ]</a></footer>
+</main>
+</body>
+</html>

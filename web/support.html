@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SUPPORT.TXT — SPACE CAT</title>
+<meta name="robots" content="index,follow">
+<meta name="description" content="Support for the Space Cat mobile app, watch apps and spacecat.watch terminal.">
+<link rel="canonical" href="https://spacecat.watch/support">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+  :root{--green:#00E68A;--amber:#FFB86C;--grey:#9AA5B1;--white:#e9f1ee;--bg:#05070a;
+    --mono:'SF Mono','JetBrains Mono','Fira Code',ui-monospace,Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{margin:0;min-height:100dvh;background:radial-gradient(120% 120% at 50% 0%,#0a0f16 0%,var(--bg) 60%,#000 100%);
+    color:var(--green);font-family:var(--mono);font-size:15px;line-height:1.6;
+    padding:calc(clamp(16px,5vw,48px) + env(safe-area-inset-top,0px))
+      calc(clamp(16px,5vw,48px) + env(safe-area-inset-right,0px))
+      calc(clamp(16px,5vw,48px) + env(safe-area-inset-bottom,0px))
+      calc(clamp(16px,5vw,48px) + env(safe-area-inset-left,0px));
+    overflow-wrap:anywhere;text-shadow:0 0 6px rgba(0,230,138,.4)}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.26) 2px 3px)}
+  .wrap{max-width:760px;margin:0 auto;position:relative}
+  h1{font-size:clamp(22px,6vw,34px);letter-spacing:.08em;margin:0 0 4px}
+  h2{color:var(--amber);font-size:16px;letter-spacing:.12em;margin:26px 0 6px}
+  .dim{color:var(--grey);text-shadow:none}.amber,a{color:var(--amber)}.white{color:var(--white)}
+  a{text-decoration:none;border-bottom:1px dotted rgba(255,184,108,.5)}
+  hr{border:0;border-top:1px dashed rgba(154,165,177,.35);margin:14px 0}
+  ul{padding-left:22px}.contact{border:1px solid rgba(0,230,138,.35);padding:14px;margin:18px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="dim">visitor@spacecat:~$ cat SUPPORT.TXT</div>
+  <h1>SPACE CAT SUPPORT</h1>
+  <div class="dim">Mobile · Wear OS · Apple Watch · web terminal</div>
+  <hr>
+  <p class="white">Need help with a mission, reminder, data source or optional tip? Send a transmission and we will investigate.</p>
+
+  <section class="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">OPEN A SUPPORT CHANNEL</h2>
+    <p>Email: <a href="mailto:vahapunlu@gmail.com?subject=Space%20Cat%20Support">vahapunlu@gmail.com</a></p>
+    <p class="dim">Please include your platform, device model, app version and a short description. Never send passwords, payment-card details or other sensitive information.</p>
+  </section>
+
+  <h2>QUICK DIAGNOSTICS</h2>
+  <ul>
+    <li><span class="amber">Launch data:</span> use SYNC once and check the source timestamp shown in the mission deck.</li>
+    <li><span class="amber">Reminders:</span> confirm notification permission and that the launch time has not changed.</li>
+    <li><span class="amber">Official streams:</span> webcast links appear only when a source provides a verified destination.</li>
+    <li><span class="amber">Optional tips:</span> on mobile, open the launch deck and tap TIPS. Tips unlock nothing and can be ignored.</li>
+  </ul>
+
+  <h2>PURCHASE SUPPORT</h2>
+  <p>Optional tips are one-time consumable purchases handled by Apple or Google. If checkout does not complete, do not retry repeatedly; check your store purchase history first. For billing or refund requests, use the support tools provided by the store that processed the payment.</p>
+
+  <h2>PROJECT BOUNDARY</h2>
+  <p>Space Cat is an independent project and is not affiliated with NASA, SpaceX or any launch provider. Mission times can change; always rely on official range and provider communications for operational decisions.</p>
+
+  <hr>
+  <div class="dim">EOF — <a href="/">return to terminal</a> · <a href="/privacy">privacy</a> 🐈🚀</div>
+</main>
+</body>
+</html>

@@ -1,9 +1,16 @@
 const CANONICAL_HOST = "spacecat.watch";
 const REDIRECT_HOSTS = new Set(["www.spacecat.watch", "spacecat.pages.dev"]);
 const ROCKETLAUNCH_API =
-  "https://fdo.rocketlaunch.live/json/launches?limit=25";
+  "https://fdo.rocketlaunch.live/json/launches/next/5";
 const ROCKETLAUNCH_CACHE_URL =
-  `https://${CANONICAL_HOST}/api/launches/upcoming?schema=2`;
+  `https://${CANONICAL_HOST}/api/launches/upcoming?schema=3&fields=public-v2`;
+const ROCKETLAUNCH_MISSION_CACHE_ROOT =
+  `https://${CANONICAL_HOST}/api/launches/mission/`;
+const OPEN_METEO_FORECAST_API = "https://api.open-meteo.com/v1/forecast";
+const LL2_CREW_API =
+  "https://ll.thespacedevs.com/2.3.0/spacecraft_flights/?limit=8&ordering=-id&mode=detailed";
+const LL2_CREW_CACHE_URL =
+  `https://${CANONICAL_HOST}/api/launches/crew?schema=2`;
 const CNEOS_FIREBALL_API =
   "https://ssd-api.jpl.nasa.gov/fireball.api?limit=12&req-loc=true&sort=-date";
 const CNEOS_APPROACH_API =
@@ -17,6 +24,15 @@ const EXOPLANET_CACHE_URL =
   `https://${CANONICAL_HOST}/api/exoplanets/daily?schema=1`;
 const HORIZONS_API = "https://ssd.jpl.nasa.gov/api/horizons.api";
 const HORIZONS_CACHE_ROOT = `https://${CANONICAL_HOST}/api/horizons/observer`;
+const ISS_POSITION_API = "https://api.wheretheiss.at/v1/satellites/25544";
+const ISS_POSITION_CACHE_URL =
+  `https://${CANONICAL_HOST}/api/iss/position?schema=1`;
+const NOAA_KP_API =
+  "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json";
+const NOAA_OVATION_API =
+  "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json";
+const NIGHTWATCH_CACHE_URL =
+  `https://${CANONICAL_HOST}/api/nightwatch/global?schema=1`;
 const HORIZONS_TARGETS = {
   mercury: { id: "199", name: "Mercury" },
   venus: { id: "299", name: "Venus" },
@@ -89,12 +105,15 @@ const ENTRY_ROUTES = {
     staticDescription: "Sıradaki gerçek roket fırlatmasını, canlı T-0 geri sayımını, ISS konumunu ve uzay hava durumunu saf DOS tarzı bir terminalde keşfedin. Komutlar ve görev kontrol dili özgün İngilizce biçimini korur.",
     locale: "tr",
     ogLocale: "tr_TR",
-    staticLead: "Bileğiniz için tasarlanmış görev kontrol terminali.",
-    staticProduct: "SpaceX, NASA, Rocket Lab, ULA, ESA, ISRO, CASC ve diğer sağlayıcıların yörüngesel roket fırlatmalarını izleyin. SPACE CAT; canlı geri sayımı, görev durumunu, fırlatma sahası hava durumunu ve resmi yayın erişimini Wear OS saatinize taşır. Telefon gerekmeden bağımsız çalışır.",
-    staticStoreStatus: "Wear OS — LIVE · watchOS — incelemede · tek fiyat · abonelik yok",
-    staticNoJs: "JavaScript terminali çevrimiçi hâle getirir. JavaScript olmadan da görev kapıları ve Google Play bağlantısı çalışmaya devam eder.",
-    staticFooter: "Veri kaynakları: Launch Library 2 · RocketLaunch.Live (yedek) · NASA/JPL CNEOS · NASA DSCOVR EPIC · NASA APOD · NASA Exoplanet Archive · NASA/JPL Horizons · NOAA SWPC/OVATION · ATNF Pulsar Catalogue referans periyotları · SatNOGS DB katkıcıları (CC BY-SA 4.0) · IGWN GraceDB · CelesTrak · Spaceflight News API · Open-Meteo · wheretheiss.at. SpaceX, NASA veya herhangi bir uzay ajansıyla bağlantılı değildir. © 2026 BE Engineering.",
+    staticLead: "Uzay meraklıları için ücretsiz görev kontrol terminali.",
+    staticProduct: "SpaceX, NASA, Rocket Lab, ULA, ESA, ISRO, CASC ve diğer sağlayıcıların gerçek yörüngesel fırlatmalarını canlı T-0 geri sayımı, kaynakça doğrulanmış görev durumu, resmi yayınlar, saha havası, ISS takibi ve açık uzay verileriyle keşfedin. Web terminali ile Android/iPhone uygulamaları ücretsiz, hesapsız ve reklamsızdır. Bilekten takip için bağımsız Wear OS ve Apple Watch uygulamaları tek seferlik ücretlidir.",
+    staticPhoneLabel: "TELEFON UYGULAMALARI · ÜCRETSİZ · REKLAMSIZ",
+    staticWatchLabel: "SAAT UYGULAMALARI · TEK SEFERLİK ÖDEME",
+    staticStoreStatus: "WEB + TELEFON — ÜCRETSİZ · HESAP YOK · REKLAM YOK · SAAT — TEK SEFERLİK ÖDEME",
+    staticNoJs: "JavaScript terminali çevrimiçi hâle getirir. JavaScript olmadan da görev kapıları ve telefon/saat mağaza bağlantıları çalışmaya devam eder.",
+    staticFooter: "Veri: RocketLaunch.Live (ana kaynak) · Launch Library 2 (doğrulama ve zenginleştirme) · NASA/JPL CNEOS · NASA DSCOVR EPIC · NASA APOD · NASA Exoplanet Archive · NASA/JPL Horizons · NOAA SWPC/OVATION · ATNF Pulsar Catalogue referans periyotları · SatNOGS DB katkıcıları (CC BY-SA 4.0) · IGWN GraceDB · CelesTrak · Spaceflight News API · Open-Meteo · wheretheiss.at. SpaceX, NASA veya herhangi bir uzay ajansıyla bağlantılı değildir. © 2026 BE Engineering.",
     appDescription: "Bileğiniz için tasarlanmış, yörüngesel roket fırlatmalarını izleyen bağımsız görev kontrol terminali.",
+    phoneAppDescription: "Android telefon ve iPhone için ücretsiz, reklamsız roket fırlatma terminali.",
   },
   "/es": {
     title: "SPACE CAT :: Terminal de Lanzamientos en Vivo",
@@ -103,12 +122,15 @@ const ENTRY_ROUTES = {
     staticDescription: "Explora el próximo lanzamiento real, la cuenta atrás T-0 en vivo, la posición de la ISS y el clima espacial dentro de un terminal con estilo DOS. Los comandos y el lenguaje de control de misión conservan su forma original en inglés.",
     locale: "es",
     ogLocale: "es_ES",
-    staticLead: "El terminal de control de misión para tu muñeca.",
-    staticProduct: "Sigue los lanzamientos orbitales de SpaceX, NASA, Rocket Lab, ULA, ESA, ISRO, CASC y otros proveedores. SPACE CAT lleva a tu reloj Wear OS una cuenta atrás en vivo, el estado de la misión, la meteorología de la plataforma y el acceso a la transmisión oficial. Funciona de forma autónoma, sin teléfono.",
-    staticStoreStatus: "Wear OS — LIVE · watchOS — en revisión · pago único · sin suscripción",
-    staticNoJs: "JavaScript conecta el terminal. Sin JavaScript, las puertas de misión y el enlace de Google Play siguen funcionando.",
-    staticFooter: "Fuentes de datos: Launch Library 2 · RocketLaunch.Live (respaldo) · NASA/JPL CNEOS · NASA DSCOVR EPIC · NASA APOD · NASA Exoplanet Archive · NASA/JPL Horizons · NOAA SWPC/OVATION · períodos de referencia del ATNF Pulsar Catalogue · colaboradores de SatNOGS DB (CC BY-SA 4.0) · IGWN GraceDB · CelesTrak · Spaceflight News API · Open-Meteo · wheretheiss.at. No está afiliado con SpaceX, NASA ni ninguna agencia espacial. © 2026 BE Engineering.",
+    staticLead: "Un terminal gratuito de control de misión para entusiastas del espacio.",
+    staticProduct: "Explora lanzamientos orbitales reales de SpaceX, NASA, Rocket Lab, ULA, ESA, ISRO, CASC y otros operadores con cuenta atrás T-0 en vivo, estado verificado por la fuente, transmisiones oficiales, meteorología de la plataforma, seguimiento de la ISS y datos espaciales públicos. El terminal web y las aplicaciones Android/iPhone son gratuitos, sin cuenta ni anuncios. Las aplicaciones independientes para Wear OS y Apple Watch son de pago único.",
+    staticPhoneLabel: "APLICACIONES PARA TELÉFONO · GRATIS · SIN ANUNCIOS",
+    staticWatchLabel: "APLICACIONES PARA RELOJ · PAGO ÚNICO",
+    staticStoreStatus: "WEB + TELÉFONO — GRATIS · SIN CUENTA · SIN ANUNCIOS · RELOJ — PAGO ÚNICO",
+    staticNoJs: "JavaScript conecta el terminal. Sin JavaScript, las puertas de misión y los enlaces a las tiendas para teléfono y reloj siguen funcionando.",
+    staticFooter: "Datos: RocketLaunch.Live (fuente principal) · Launch Library 2 (verificación y enriquecimiento) · NASA/JPL CNEOS · NASA DSCOVR EPIC · NASA APOD · NASA Exoplanet Archive · NASA/JPL Horizons · NOAA SWPC/OVATION · períodos de referencia del ATNF Pulsar Catalogue · colaboradores de SatNOGS DB (CC BY-SA 4.0) · IGWN GraceDB · CelesTrak · Spaceflight News API · Open-Meteo · wheretheiss.at. No está afiliado con SpaceX, NASA ni ninguna agencia espacial. © 2026 BE Engineering.",
     appDescription: "Un terminal autónomo de control de misión para seguir lanzamientos orbitales desde tu muñeca.",
+    phoneAppDescription: "Un terminal gratuito y sin anuncios para seguir lanzamientos en Android y iPhone.",
   },
   "/fr": {
     title: "SPACE CAT :: Terminal de Lancements en Direct",
@@ -117,12 +139,15 @@ const ENTRY_ROUTES = {
     staticDescription: "Explorez le prochain lancement réel, le compte à rebours T-0 en direct, la position de l’ISS et la météo spatiale dans un terminal au style DOS. Les commandes et le langage du contrôle de mission conservent leur forme originale en anglais.",
     locale: "fr",
     ogLocale: "fr_FR",
-    staticLead: "Le terminal de contrôle de mission pour votre poignet.",
-    staticProduct: "Suivez les lancements orbitaux de SpaceX, NASA, Rocket Lab, ULA, ESA, ISRO, CASC et d’autres opérateurs. SPACE CAT affiche sur votre montre Wear OS un compte à rebours en direct, l’état de la mission, la météo du pas de tir et l’accès à la diffusion officielle. Il fonctionne de manière autonome, sans téléphone.",
-    staticStoreStatus: "Wear OS — LIVE · watchOS — en cours d’examen · achat unique · sans abonnement",
-    staticNoJs: "JavaScript connecte le terminal. Sans JavaScript, les portes de mission et le lien Google Play restent accessibles.",
-    staticFooter: "Sources de données : Launch Library 2 · RocketLaunch.Live (secours) · NASA/JPL CNEOS · NASA DSCOVR EPIC · NASA APOD · NASA Exoplanet Archive · NASA/JPL Horizons · NOAA SWPC/OVATION · périodes de référence de l’ATNF Pulsar Catalogue · contributeurs SatNOGS DB (CC BY-SA 4.0) · IGWN GraceDB · CelesTrak · Spaceflight News API · Open-Meteo · wheretheiss.at. Non affilié à SpaceX, NASA ou toute autre agence spatiale. © 2026 BE Engineering.",
+    staticLead: "Un terminal gratuit de contrôle de mission pour les passionnés d’espace.",
+    staticProduct: "Explorez les lancements orbitaux réels de SpaceX, NASA, Rocket Lab, ULA, ESA, ISRO, CASC et d’autres opérateurs avec compte à rebours T-0 en direct, état vérifié par la source, diffusions officielles, météo du pas de tir, suivi de l’ISS et données spatiales publiques. Le terminal web et les applications Android/iPhone sont gratuits, sans compte ni publicité. Les applications autonomes Wear OS et Apple Watch sont proposées en achat unique.",
+    staticPhoneLabel: "APPLICATIONS TÉLÉPHONE · GRATUITES · SANS PUBLICITÉ",
+    staticWatchLabel: "APPLICATIONS MONTRE · ACHAT UNIQUE",
+    staticStoreStatus: "WEB + TÉLÉPHONE — GRATUITS · SANS COMPTE · SANS PUBLICITÉ · MONTRE — ACHAT UNIQUE",
+    staticNoJs: "JavaScript connecte le terminal. Sans JavaScript, les portes de mission et les liens des applications téléphone et montre restent accessibles.",
+    staticFooter: "Données : RocketLaunch.Live (source principale) · Launch Library 2 (vérification et enrichissement) · NASA/JPL CNEOS · NASA DSCOVR EPIC · NASA APOD · NASA Exoplanet Archive · NASA/JPL Horizons · NOAA SWPC/OVATION · périodes de référence de l’ATNF Pulsar Catalogue · contributeurs SatNOGS DB (CC BY-SA 4.0) · IGWN GraceDB · CelesTrak · Spaceflight News API · Open-Meteo · wheretheiss.at. Non affilié à SpaceX, NASA ou toute autre agence spatiale. © 2026 BE Engineering.",
     appDescription: "Un terminal autonome de contrôle de mission pour suivre les lancements orbitaux depuis votre poignet.",
+    phoneAppDescription: "Un terminal gratuit et sans publicité pour suivre les lancements sur Android et iPhone.",
   },
   "/ja": {
     title: "SPACE CAT :: ライブロケット打ち上げターミナル",
@@ -131,12 +156,15 @@ const ENTRY_ROUTES = {
     staticDescription: "次の実際の打ち上げ、ライブT-0カウントダウン、ISSの位置、宇宙天気をDOS風ターミナルで探索できます。コマンドとミッションコントロールの言語は本来の英語表記を維持します。",
     locale: "ja",
     ogLocale: "ja_JP",
-    staticLead: "手首のためのミッションコントロール・ターミナル。",
-    staticProduct: "SpaceX、NASA、Rocket Lab、ULA、ESA、ISRO、CASCなどの軌道打ち上げを追跡。SPACE CATはWear OSウォッチにライブカウントダウン、ミッション状況、射点の天気、公式配信へのアクセスを表示します。スマートフォンなしで単独動作します。",
-    staticStoreStatus: "Wear OS — 配信中 · watchOS — 審査中 · 買い切り · サブスクリプションなし",
-    staticNoJs: "JavaScriptがターミナルを接続します。無効でもミッション入口とGoogle Playリンクは利用できます。",
-    staticFooter: "データ提供元: Launch Library 2 · RocketLaunch.Live (予備) · NASA/JPL CNEOS · NASA DSCOVR EPIC · NASA APOD · NASA Exoplanet Archive · NASA/JPL Horizons · NOAA SWPC/OVATION · ATNF Pulsar Catalogue参照周期 · SatNOGS DB contributors (CC BY-SA 4.0) · IGWN GraceDB · CelesTrak · Spaceflight News API · Open-Meteo · wheretheiss.at。SpaceX、NASA、その他の宇宙機関とは提携していません。© 2026 BE Engineering。",
+    staticLead: "宇宙ファンのための無料ミッションコントロール端末。",
+    staticProduct: "SpaceX、NASA、Rocket Lab、ULA、ESA、ISRO、CASCなどの実際の軌道打ち上げを、ライブT-0カウントダウン、ソース確認済みのミッション状況、公式配信、射点の天気、ISS追跡、公開宇宙データとともに探索できます。ウェブ端末とAndroid/iPhoneアプリは無料で、アカウントも広告もありません。Wear OSとApple Watchの単独動作アプリは買い切りです。",
+    staticPhoneLabel: "スマートフォンアプリ · 無料 · 広告なし",
+    staticWatchLabel: "ウォッチアプリ · 買い切り",
+    staticStoreStatus: "ウェブ + スマートフォン — 無料 · アカウント不要 · 広告なし · ウォッチ — 買い切り",
+    staticNoJs: "JavaScriptがターミナルを接続します。無効でもミッション入口とスマートフォン・ウォッチのストアリンクは利用できます。",
+    staticFooter: "データ: RocketLaunch.Live (主要ソース) · Launch Library 2 (検証と補完) · NASA/JPL CNEOS · NASA DSCOVR EPIC · NASA APOD · NASA Exoplanet Archive · NASA/JPL Horizons · NOAA SWPC/OVATION · ATNF Pulsar Catalogue参照周期 · SatNOGS DB contributors (CC BY-SA 4.0) · IGWN GraceDB · CelesTrak · Spaceflight News API · Open-Meteo · wheretheiss.at。SpaceX、NASA、その他の宇宙機関とは提携していません。© 2026 BE Engineering。",
     appDescription: "手首で軌道打ち上げを追跡する、単独動作のミッションコントロール・ターミナル。",
+    phoneAppDescription: "AndroidとiPhone向けの無料・広告なしのロケット打ち上げ端末。",
   },
   "/de": {
     title: "SPACE CAT :: Live-Raketenstart-Terminal",
@@ -145,18 +173,56 @@ const ENTRY_ROUTES = {
     staticDescription: "Erkunde den nächsten echten Start, den Live-T-0-Countdown, die Position der ISS und das Weltraumwetter in einem Terminal im DOS-Stil. Befehle und Missionskontrollsprache bleiben in ihrer englischen Originalform.",
     locale: "de",
     ogLocale: "de_DE",
-    staticLead: "Das Missionskontroll-Terminal für dein Handgelenk.",
-    staticProduct: "Verfolge Orbitalstarts von SpaceX, NASA, Rocket Lab, ULA, ESA, ISRO, CASC und weiteren Anbietern. SPACE CAT bringt einen Live-Countdown, den Missionsstatus, das Wetter am Startplatz und den Zugang zur offiziellen Übertragung auf deine Wear-OS-Uhr. Es funktioniert eigenständig, ohne Smartphone.",
-    staticStoreStatus: "Wear OS — LIVE · watchOS — in Prüfung · einmaliger Kauf · kein Abonnement",
-    staticNoJs: "JavaScript verbindet das Terminal. Ohne JavaScript bleiben die Missionseinstiege und der Google-Play-Link verfügbar.",
-    staticFooter: "Datenquellen: Launch Library 2 · RocketLaunch.Live (Reserve) · NASA/JPL CNEOS · NASA DSCOVR EPIC · NASA APOD · NASA Exoplanet Archive · NASA/JPL Horizons · NOAA SWPC/OVATION · Referenzperioden des ATNF Pulsar Catalogue · Mitwirkende der SatNOGS DB (CC BY-SA 4.0) · IGWN GraceDB · CelesTrak · Spaceflight News API · Open-Meteo · wheretheiss.at. Nicht mit SpaceX, NASA oder einer anderen Raumfahrtorganisation verbunden. © 2026 BE Engineering.",
+    staticLead: "Ein kostenloses Missionskontroll-Terminal für Weltraumbegeisterte.",
+    staticProduct: "Erkunde echte Orbitalstarts von SpaceX, NASA, Rocket Lab, ULA, ESA, ISRO, CASC und weiteren Betreibern mit Live-T-0-Countdown, quellenbestätigtem Missionsstatus, offiziellen Übertragungen, Startplatzwetter, ISS-Tracking und öffentlichen Weltraumdaten. Das Web-Terminal und die Android-/iPhone-Apps sind kostenlos, ohne Konto und ohne Werbung. Die eigenständigen Wear-OS- und Apple-Watch-Apps gibt es zum einmaligen Kauf.",
+    staticPhoneLabel: "SMARTPHONE-APPS · KOSTENLOS · WERBEFREI",
+    staticWatchLabel: "UHREN-APPS · EINMALIGER KAUF",
+    staticStoreStatus: "WEB + SMARTPHONE — KOSTENLOS · KEIN KONTO · KEINE WERBUNG · UHR — EINMALIGER KAUF",
+    staticNoJs: "JavaScript verbindet das Terminal. Ohne JavaScript bleiben die Missionseinstiege und die Store-Links für Smartphone und Uhr verfügbar.",
+    staticFooter: "Daten: RocketLaunch.Live (Primärquelle) · Launch Library 2 (Prüfung und Ergänzung) · NASA/JPL CNEOS · NASA DSCOVR EPIC · NASA APOD · NASA Exoplanet Archive · NASA/JPL Horizons · NOAA SWPC/OVATION · Referenzperioden des ATNF Pulsar Catalogue · Mitwirkende der SatNOGS DB (CC BY-SA 4.0) · IGWN GraceDB · CelesTrak · Spaceflight News API · Open-Meteo · wheretheiss.at. Nicht mit SpaceX, NASA oder einer anderen Raumfahrtorganisation verbunden. © 2026 BE Engineering.",
     appDescription: "Ein eigenständiges Missionskontroll-Terminal zur Verfolgung orbitaler Raketenstarts am Handgelenk.",
+    phoneAppDescription: "Ein kostenloses, werbefreies Raketenstart-Terminal für Android und iPhone.",
+  },
+  "/ru": {
+    title: "SPACE CAT :: Терминал запусков ракет в реальном времени",
+    description: "Исследуйте реальные запуски ракет, точный отсчёт T-0, погоду на стартовой площадке, МКС и открытые космические данные в бесплатном терминале в стиле DOS.",
+    staticTitle: "LIVE SPACEFLIGHT TERMINAL",
+    staticDescription: "Исследуйте ближайший реальный запуск, живой отсчёт T-0, положение МКС и космическую погоду в терминале в стиле DOS. Команды и язык управления миссией сохраняют исходную английскую форму.",
+    locale: "ru",
+    ogLocale: "ru_RU",
+    staticLead: "Бесплатный терминал управления миссией для любителей космоса.",
+    staticProduct: "Исследуйте реальные орбитальные запуски SpaceX, NASA, Rocket Lab, ULA, ESA, ISRO, CASC и других операторов с живым отсчётом T-0, подтверждённым источником статусом миссии, официальными трансляциями, погодой на стартовой площадке, отслеживанием МКС и открытыми космическими данными. Веб-терминал и приложения для Android/iPhone бесплатны, без учётной записи и рекламы. Автономные приложения для Wear OS и Apple Watch доступны за разовую покупку.",
+    staticPhoneLabel: "ПРИЛОЖЕНИЯ ДЛЯ ТЕЛЕФОНА · БЕСПЛАТНО · БЕЗ РЕКЛАМЫ",
+    staticWatchLabel: "ПРИЛОЖЕНИЯ ДЛЯ ЧАСОВ · РАЗОВАЯ ПОКУПКА",
+    staticStoreStatus: "ВЕБ + ТЕЛЕФОН — БЕСПЛАТНО · БЕЗ УЧЁТНОЙ ЗАПИСИ · БЕЗ РЕКЛАМЫ · ЧАСЫ — РАЗОВАЯ ПОКУПКА",
+    staticNoJs: "JavaScript подключает интерактивный терминал. Без него входы в разделы и ссылки на приложения для телефона и часов остаются доступными.",
+    staticFooter: "Данные: RocketLaunch.Live (основной источник) · Launch Library 2 (проверка и дополнение) · NASA/JPL CNEOS · NASA DSCOVR EPIC · NASA APOD · NASA Exoplanet Archive · NASA/JPL Horizons · NOAA SWPC/OVATION · справочные периоды ATNF Pulsar Catalogue · участники SatNOGS DB (CC BY-SA 4.0) · IGWN GraceDB · CelesTrak · Spaceflight News API · Open-Meteo · wheretheiss.at. SPACE CAT не связан с SpaceX, NASA или каким-либо космическим агентством. © 2026 BE Engineering.",
+    appDescription: "Автономный терминал управления миссией для отслеживания орбитальных запусков с запястья.",
+    phoneAppDescription: "Бесплатный терминал для отслеживания запусков на Android и iPhone без рекламы.",
+  },
+  "/zh": {
+    title: "SPACE CAT :: 实时火箭发射终端",
+    description: "在免费的 DOS 风格终端中探索真实火箭发射、精确 T-0 倒计时、发射场天气、国际空间站和公开太空数据。",
+    staticTitle: "LIVE SPACEFLIGHT TERMINAL",
+    staticDescription: "在 DOS 风格终端中探索下一次真实发射、实时 T-0 倒计时、国际空间站位置和太空天气。命令和任务控制语言保留原始英文形式。",
+    locale: "zh-Hans",
+    uiLocale: "zh",
+    ogLocale: "zh_CN",
+    staticLead: "为太空爱好者打造的免费任务控制终端。",
+    staticProduct: "通过实时 T-0 倒计时、来源确认的任务状态、官方直播、发射场天气、国际空间站跟踪和公开太空数据，探索 SpaceX、NASA、Rocket Lab、ULA、ESA、ISRO、CASC 等机构的真实轨道发射。网页终端和 Android/iPhone 应用免费，无需账户且无广告。独立运行的 Wear OS 和 Apple Watch 应用为一次性付费。",
+    staticPhoneLabel: "手机应用 · 免费 · 无广告",
+    staticWatchLabel: "手表应用 · 一次性付费",
+    staticStoreStatus: "网页 + 手机 — 免费 · 无需账户 · 无广告 · 手表 — 一次性付费",
+    staticNoJs: "JavaScript 用于启动交互式终端。即使未启用，任务入口和手机/手表应用商店链接仍可使用。",
+    staticFooter: "数据：RocketLaunch.Live（主要来源）· Launch Library 2（验证与补充）· NASA/JPL CNEOS · NASA DSCOVR EPIC · NASA APOD · NASA Exoplanet Archive · NASA/JPL Horizons · NOAA SWPC/OVATION · ATNF Pulsar Catalogue 参考周期 · SatNOGS DB 贡献者（CC BY-SA 4.0）· IGWN GraceDB · CelesTrak · Spaceflight News API · Open-Meteo · wheretheiss.at。SPACE CAT 与 SpaceX、NASA 或任何航天机构均无关联。© 2026 BE Engineering。",
+    appDescription: "一款可独立运行的任务控制终端，用于在手腕上跟踪轨道火箭发射。",
+    phoneAppDescription: "适用于 Android 和 iPhone 的免费、无广告火箭发射终端。",
   },
   "/live": {
     title: "SPACE CAT :: Live Launch Sync",
-    description: "Lock a pure DOS terminal to the next real rocket T-0. Live mission status, countdown retargeting and a clearly labeled modeled ascent.",
+    description: "Lock a pure DOS terminal to the active or next real rocket T-0. Live mission status, countdown retargeting and a clearly labeled modeled ascent.",
     staticTitle: "REAL T-0 LIVE SYNC",
-    staticDescription: "Lock the terminal to the next real orbital launch countdown. SPACE CAT follows schedule changes and mission status from Launch Library 2 while keeping modeled ascent data clearly labeled.",
+    staticDescription: "Lock the terminal to the active or next real orbital launch countdown. SPACE CAT follows RocketLaunch.Live as the primary schedule, verifies and enriches it with Launch Library 2, and keeps modeled ascent data clearly labeled.",
   },
   "/launch": {
     title: "SPACE CAT :: ASCII Launch Sequence",
@@ -190,14 +256,34 @@ export default {
 
     if (REDIRECT_HOSTS.has(url.hostname)) {
       const destination = new URL(url.pathname + url.search, `https://${CANONICAL_HOST}`);
-      return Response.redirect(destination.toString(), 301);
+      return withSecurityHeaders(Response.redirect(destination.toString(), 301));
     }
 
     const cleanPath =
       url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
 
+    if (cleanPath === "/api/engagement") {
+      return handleEngagement(request, env);
+    }
+
+    // `/home` was an early browser-terminal path that search engines learned as a
+    // public URL. Keep the in-terminal virtual filesystem untouched, but fold the
+    // legacy web address into the canonical homepage so visitors never land on a
+    // dead result and crawlers can consolidate its signals.
+    if (cleanPath === "/home" && (request.method === "GET" || request.method === "HEAD")) {
+      const destination = new URL("/", url.origin);
+      destination.search = url.search;
+      return withSecurityHeaders(Response.redirect(destination.toString(), 301));
+    }
+
     if (cleanPath === "/api/launches/upcoming") {
-      return handleRocketLaunchFallback(request, env, ctx);
+      return handleRocketLaunchPrimary(request, env, ctx);
+    }
+    if (cleanPath.startsWith("/api/launches/mission/")) {
+      return handleRocketLaunchMission(request, env, ctx, cleanPath);
+    }
+    if (cleanPath === "/api/launches/crew") {
+      return handleLaunchCrew(request, env, ctx);
     }
     if (cleanPath === "/api/cneos/fireballs") {
       return handleCneosFeed(request, ctx, "fireballs");
@@ -210,6 +296,12 @@ export default {
     }
     if (cleanPath === "/api/horizons/observer") {
       return handleHorizonsObserver(request, ctx, url);
+    }
+    if (cleanPath === "/api/iss/position") {
+      return handleIssPosition(request, ctx);
+    }
+    if (cleanPath === "/api/nightwatch/global") {
+      return handleNightwatchGlobal(request, ctx);
     }
     if (cleanPath === "/api/satnogs/catalog") {
       return handleSatnogsCatalog(request, ctx, url);
@@ -234,14 +326,14 @@ export default {
     }
 
     if (cleanPath === "/app") {
-      return Response.redirect(
+      return withSecurityHeaders(Response.redirect(
         "https://play.google.com/store/apps/details?id=com.spacecat.terminal",
         302
-      );
+      ));
     }
     if (cleanPath !== url.pathname && ENTRY_ROUTES[cleanPath]) {
       const destination = new URL(cleanPath + url.search, url.origin);
-      return Response.redirect(destination.toString(), 301);
+      return withSecurityHeaders(Response.redirect(destination.toString(), 301));
     }
 
     if (ENTRY_ROUTES[cleanPath] && (request.method === "GET" || request.method === "HEAD")) {
@@ -250,21 +342,23 @@ export default {
       assetUrl.search = "";
       const assetRequest = new Request(assetUrl.toString(), request);
       const response = await env.ASSETS.fetch(assetRequest);
-      if (request.method === "HEAD") return withSecurityHeaders(response);
+      if (request.method === "HEAD") {
+        return withSecurityHeaders(withDocumentCache(response, ENTRY_ROUTES[cleanPath].locale || "en"));
+      }
       const html = applyRouteMetadata(await response.text(), cleanPath, ENTRY_ROUTES[cleanPath]);
       const headers = new Headers(response.headers);
       headers.delete("content-length");
       return withSecurityHeaders(
-        new Response(html, {
+        withDocumentCache(new Response(html, {
           status: response.status,
           statusText: response.statusText,
           headers,
-        })
+        }), ENTRY_ROUTES[cleanPath].locale || "en")
       );
     }
 
     const response = await env.ASSETS.fetch(request);
-    return withSecurityHeaders(response);
+    return withSecurityHeaders(withDocumentCache(response, "en"), url.pathname === "/listening/" || url.pathname === "/listening/index.html");
   },
 };
 
@@ -277,7 +371,10 @@ function cleanText(value, fallback = "—", maxLength = 320) {
 }
 
 function rocketLaunchStatus(result) {
-  switch (Number(result)) {
+  // Missing/boolean/blank values are not result code 0. Accept only explicit codes.
+  const code = typeof result === "number" ? result :
+    typeof result === "string" && /^[0-3]$/.test(result.trim()) ? Number(result.trim()) : NaN;
+  switch (code) {
     case 0:
       return "Launch Failure";
     case 1:
@@ -372,9 +469,9 @@ function normalizeRocketLaunchBroadcasts(media) {
     .slice(0, 3);
 }
 
-/* Premium RocketLaunch.Live data is reduced to the exact fields the public
-   terminal needs. The API key and the original response never reach clients. */
-function normalizeRocketLaunchData(data) {
+/* The public next-five feed is reduced to the schema already used by the
+   terminal and released phone apps. No subscription or API key is required. */
+function normalizeRocketLaunchData(data, nowMs) {
   const envelope =
     data && data.response && typeof data.response === "object"
       ? data.response
@@ -382,6 +479,7 @@ function normalizeRocketLaunchData(data) {
   const launches = Array.isArray(envelope && envelope.result)
     ? envelope.result
     : [];
+  const now = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
   return launches
     .filter((launch) => {
       if (!launch || !launch.t0) return false;
@@ -392,16 +490,33 @@ function normalizeRocketLaunchData(data) {
         Array.isArray(launch.missions) && launch.missions.length
           ? launch.missions[0]
           : {};
+      const location = launch.pad && launch.pad.location ? launch.pad.location : {};
+      const latitudeValue =
+        launch.pad && launch.pad.latitude != null ? launch.pad.latitude : location.latitude;
+      const longitudeValue =
+        launch.pad && launch.pad.longitude != null ? launch.pad.longitude : location.longitude;
+      const latitude = latitudeValue == null || latitudeValue === "" ? null : Number(latitudeValue);
+      const longitude = longitudeValue == null || longitudeValue === "" ? null : Number(longitudeValue);
+      const sourceResult = rocketLaunchStatus(launch.result);
+      const prematureResult =
+        Date.parse(launch.t0) > now + 5 * 60 * 1000 && sourceResult !== "TBC";
       return {
         id: `rll-${cleanText(launch.id, "unknown", 40)}`,
+        sourceSlug: /^[a-z0-9][a-z0-9-]{0,120}$/i.test(String(launch.slug || ""))
+          ? String(launch.slug).toLowerCase() : null,
+        sourceUrl: /^[a-z0-9][a-z0-9-]{0,120}$/i.test(String(launch.slug || ""))
+          ? `https://www.rocketlaunch.live/launch/${encodeURIComponent(launch.slug)}`
+          : null,
         name: cleanText(launch.name || mission.name, "UNKNOWN MISSION", 160),
         net: new Date(launch.t0).toISOString(),
-        status: rocketLaunchStatus(launch.result),
+        status: prematureResult ? "TBC" : sourceResult,
+        sourceResult: sourceResult === "TBC" ? null : sourceResult,
+        statusGuard: prematureResult ? "PRE-T0 OUTCOME SUPPRESSED" : null,
         prob: null,
         pad: cleanText(launch.pad && launch.pad.name, "—", 120),
         loc: rocketLaunchLocation(launch.pad),
-        lat: null,
-        lng: null,
+        lat: Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 ? latitude : null,
+        lng: Number.isFinite(longitude) && longitude >= -180 && longitude <= 180 ? longitude : null,
         agency: cleanText(
           launch.provider && launch.provider.name,
           "—",
@@ -431,19 +546,125 @@ function normalizeRocketLaunchData(data) {
     .slice(0, 5);
 }
 
-async function handleRocketLaunchFallback(request, env, ctx) {
+function openMeteoUtcMs(value) {
+  const raw = String(value || "");
+  return Date.parse(/[zZ]$|[+-]\d\d:\d\d$/.test(raw) ? raw : `${raw}Z`);
+}
+
+function launchWeatherKind({ code, cloud, wind, gust, visibility }) {
+  if ([95, 96, 99].includes(code)) return "storm";
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+  if (code === 45 || code === 48 || (visibility != null && visibility < 2000)) return "fog";
+  if ((gust != null && gust >= 45) || (wind != null && wind >= 30)) return "wind";
+  if (code === 2 || code === 3 || (cloud != null && cloud >= 55)) return "cloud";
+  return "clear";
+}
+
+function pickLaunchT0Weather(hourly, targetMs) {
+  if (!hourly || !Array.isArray(hourly.time) || !hourly.time.length) return null;
+  let best = -1;
+  let bestDelta = Infinity;
+  hourly.time.forEach((value, index) => {
+    const stamp = openMeteoUtcMs(value);
+    const delta = Math.abs(stamp - targetMs);
+    if (Number.isFinite(stamp) && delta < bestDelta) {
+      best = index;
+      bestDelta = delta;
+    }
+  });
+  if (best < 0 || bestDelta > 90 * 60 * 1000) return null;
+  const at = (name) => {
+    const values = hourly[name];
+    const value = Array.isArray(values) ? Number(values[best]) : NaN;
+    return Number.isFinite(value) ? value : null;
+  };
+  const weather = {
+    temp: at("temperature_2m"),
+    prob: at("precipitation_probability"),
+    precip: at("precipitation"),
+    code: at("weather_code"),
+    cloud: at("cloud_cover"),
+    wind: at("wind_speed_10m"),
+    direction: at("wind_direction_10m"),
+    gust: at("wind_gusts_10m"),
+    visibility: at("visibility"),
+    forecastFor: new Date(openMeteoUtcMs(hourly.time[best])).toISOString(),
+    source: "Open-Meteo",
+    stale: false,
+  };
+  weather.kind = launchWeatherKind(weather);
+  return weather;
+}
+
+async function enrichLaunchT0Weather(launch) {
+  // The public schedule may omit coordinates. Null must never become 0°, 0°.
+  if (!launch || launch.lat == null || launch.lng == null ||
+      launch.lat === "" || launch.lng === "") return launch;
+  const latitude = Number(launch && launch.lat);
+  const longitude = Number(launch && launch.lng);
+  const targetMs = Date.parse(launch && launch.net);
+  const now = Date.now();
+  if (
+    !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+    !Number.isFinite(longitude) || longitude < -180 || longitude > 180 ||
+    !Number.isFinite(targetMs) || targetMs < now - 6 * 60 * 60 * 1000 ||
+    targetMs > now + 16 * 24 * 60 * 60 * 1000
+  ) return launch;
+
+  const hourKey = Math.round(targetMs / 3600000);
+  const cacheKey = new Request(
+    `https://${CANONICAL_HOST}/api/internal/t0wx/${latitude.toFixed(2)},${longitude.toFixed(2)}@${hourKey}`,
+    { method: "GET" }
+  );
+  const cache = caches.default;
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    try {
+      return { ...launch, t0wx: await cached.json() };
+    } catch (_) {}
+  }
+
+  const query = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    hourly: "temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility",
+    timezone: "GMT",
+    forecast_days: "16",
+    wind_speed_unit: "kmh",
+  });
+  try {
+    const response = await fetch(`${OPEN_METEO_FORECAST_API}?${query}`, {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "SPACE-CAT/1.0 (spacecat.watch)",
+      },
+      signal: AbortSignal.timeout(4500),
+    });
+    if (!response.ok) return launch;
+    const payload = await response.json();
+    const weather = pickLaunchT0Weather(payload && payload.hourly, targetMs);
+    if (!weather) return launch;
+    await cache.put(
+      cacheKey,
+      jsonResponse(weather, 200, {
+        "Cache-Control": "public, max-age=60, s-maxage=1800, stale-while-revalidate=21600",
+        "X-Robots-Tag": "noindex, nofollow",
+      })
+    );
+    return { ...launch, t0wx: weather };
+  } catch (error) {
+    console.warn(`t0wx: forecast unavailable · ${String(error)}`);
+    return launch;
+  }
+}
+
+async function handleRocketLaunchPrimary(request, env, ctx) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return withSecurityHeaders(
       jsonResponse({ error: "method not allowed" }, 405, {
         Allow: "GET, HEAD",
       })
-    );
-  }
-
-  if (!env.ROCKETLAUNCH_API_KEY) {
-    console.warn("rll-vault: production secret missing");
-    return withSecurityHeaders(
-      jsonResponse({ error: "standby uplink unavailable" }, 503)
     );
   }
 
@@ -466,7 +687,6 @@ async function handleRocketLaunchFallback(request, env, ctx) {
     upstream = await fetch(ROCKETLAUNCH_API, {
       headers: {
         Accept: "application/json",
-        Authorization: `Bearer ${env.ROCKETLAUNCH_API_KEY}`,
         "User-Agent": "SPACE-CAT/1.0 (spacecat.watch)",
       },
       signal: AbortSignal.timeout(8000),
@@ -474,14 +694,14 @@ async function handleRocketLaunchFallback(request, env, ctx) {
   } catch (error) {
     console.warn(`rll-vault: network error · ${String(error)}`);
     return withSecurityHeaders(
-      jsonResponse({ error: "standby uplink failed" }, 502)
+      jsonResponse({ error: "primary uplink failed" }, 502)
     );
   }
 
   if (!upstream.ok) {
     console.warn(`rll-vault: upstream HTTP ${upstream.status}`);
     return withSecurityHeaders(
-      jsonResponse({ error: "standby uplink rejected" }, 502)
+      jsonResponse({ error: "primary uplink rejected" }, 502)
     );
   }
 
@@ -491,45 +711,46 @@ async function handleRocketLaunchFallback(request, env, ctx) {
   } catch (error) {
     console.warn(`rll-vault: invalid JSON · ${String(error)}`);
     return withSecurityHeaders(
-      jsonResponse({ error: "standby payload invalid" }, 502)
+      jsonResponse({ error: "primary payload invalid" }, 502)
     );
   }
 
-  const envelope =
-    payload && payload.response && typeof payload.response === "object"
-      ? payload.response
-      : payload;
-  if (envelope && envelope.valid_auth === false) {
-    console.warn("rll-vault: upstream rejected API key");
-    return withSecurityHeaders(
-      jsonResponse({ error: "standby authentication failed" }, 502)
-    );
-  }
-
+  // Public responses legitimately report valid_auth:false: access to these
+  // five records does not require authentication. Validate the records instead.
   const results = normalizeRocketLaunchData(payload);
   if (!results.length) {
     console.warn("rll-vault: no exact future T-0 records");
     return withSecurityHeaders(
-      jsonResponse({ error: "standby schedule empty" }, 502)
+      jsonResponse({ error: "primary schedule empty" }, 502)
     );
   }
 
+  const enrichedResults = await Promise.all(
+    results.map(enrichLaunchT0Weather)
+  );
+
   const response = jsonResponse(
     {
-      schema: 2,
+      schema: 3,
       source: "RocketLaunch.Live",
+      role: "primary",
+      access: "public",
       fetchedAt: new Date().toISOString(),
-      results,
+      results: enrichedResults,
     },
     200,
     {
-      "Cache-Control":
-        "public, max-age=60, s-maxage=300, stale-while-revalidate=1800",
+      "Cache-Control": (() => {
+        const first = Date.parse(enrichedResults[0] && enrichedResults[0].net);
+        const until = Number.isFinite(first) ? first - Date.now() : Infinity;
+        const edgeSeconds = until <= 60 * 60 * 1000 ? 300 : until <= 24 * 60 * 60 * 1000 ? 600 : 1800;
+        return `public, max-age=60, s-maxage=${edgeSeconds}, stale-while-revalidate=1800`;
+      })(),
       "X-Robots-Tag": "noindex, nofollow",
       "X-Spacecat-Cache": "MISS",
     }
   );
-  console.log(`rll-vault: fresh premium snapshot · ${results.length} missions`);
+  console.log(`rll-vault: fresh public snapshot · ${enrichedResults.length} missions`);
 
   const cacheWrite = cache.put(cacheKey, response.clone());
   if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(cacheWrite);
@@ -539,6 +760,229 @@ async function handleRocketLaunchFallback(request, env, ctx) {
     return withSecurityHeaders(
       new Response(null, { status: response.status, headers: response.headers })
     );
+  }
+  return withSecurityHeaders(response);
+}
+
+/* Shared links reuse the public schedule. A mission outside the free five is
+   unavailable here; never substitute a different launch or call the paid API. */
+async function handleRocketLaunchMission(request, env, ctx, path) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return withSecurityHeaders(jsonResponse({ error: "method not allowed" }, 405, { Allow: "GET, HEAD" }));
+  }
+  const match = path.match(/^\/api\/launches\/mission\/([a-z0-9][a-z0-9-]{0,120})$/);
+  if (!match) return withSecurityHeaders(jsonResponse({ error: "invalid mission slug" }, 400));
+  const missionSlug = match[1];
+  const cacheKey = new Request(`${ROCKETLAUNCH_MISSION_CACHE_ROOT}${missionSlug}?normalizer=2`, { method: "GET" });
+  const cached = await caches.default.match(cacheKey);
+  if (cached) {
+    const headers = new Headers(cached.headers);
+    headers.set("X-Spacecat-Cache", "HIT");
+    return withSecurityHeaders(new Response(request.method === "HEAD" ? null : cached.body,
+      { status: cached.status, headers }));
+  }
+  const snapshot = await handleRocketLaunchPrimary(
+    new Request(`https://${CANONICAL_HOST}/api/launches/upcoming?schema=3`), env, ctx
+  );
+  if (!snapshot.ok) return snapshot;
+  const payload = await snapshot.json();
+  const launch = payload.results.find((item) => item.sourceSlug === missionSlug);
+  if (!launch) {
+    return withSecurityHeaders(jsonResponse({ error: "mission not found" }, 404,
+      { "X-Robots-Tag": "noindex, nofollow" }));
+  }
+  const age = Date.now() - Date.parse(launch.net);
+  const edgeSeconds = age > 7 * 86400000 ? 86400 : age > 0 ? 3600 : 900;
+  const response = jsonResponse({ schema: 1, source: "RocketLaunch.Live", role: "exact-mission",
+    access: "public", fetchedAt: payload.fetchedAt, mission: launch }, 200, {
+    "Cache-Control": `public, max-age=60, s-maxage=${edgeSeconds}`,
+    "X-Robots-Tag": "noindex, nofollow",
+    "X-Spacecat-Cache": "MISS",
+  });
+  const cacheWrite = caches.default.put(cacheKey, response.clone());
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(cacheWrite);
+  else await cacheWrite;
+  return withSecurityHeaders(request.method === "HEAD"
+    ? new Response(null, { status: response.status, headers: response.headers })
+    : response);
+}
+
+function durationText(value) {
+  const raw = cleanText(value, "", 48);
+  if (!raw || !/^P(?=\d|T\d)/i.test(raw)) return null;
+  const match = raw.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/i);
+  if (!match) return null;
+  const parts = [];
+  if (match[1]) parts.push(`${Number(match[1])}d`);
+  if (match[2]) parts.push(`${Number(match[2])}h`);
+  if (match[3]) parts.push(`${Number(match[3])}m`);
+  if (match[4]) parts.push(`${Number(match[4])}s`);
+  return parts.join(" ") || "0s";
+}
+
+function normalizeCrewMember(entry) {
+  const astronaut = entry && entry.astronaut;
+  if (!astronaut || !astronaut.id || !astronaut.name) return null;
+  const nationality = Array.isArray(astronaut.nationality) && astronaut.nationality[0];
+  const firstFlightMillis = Date.parse(astronaut.first_flight || "");
+  const lastFlightMillis = Date.parse(astronaut.last_flight || "");
+  return {
+    id: Number(astronaut.id),
+    name: cleanText(astronaut.name, "UNKNOWN", 100),
+    role: cleanText(entry.role && (entry.role.role || entry.role.name), "CREW", 60),
+    agency: cleanText(
+      astronaut.agency && (astronaut.agency.abbrev || astronaut.agency.name),
+      "—",
+      80
+    ),
+    nationality: cleanText(nationality && nationality.name, "—", 60),
+    status: cleanText(astronaut.status && astronaut.status.name, "—", 40),
+    inSpace: astronaut.in_space === true,
+    timeInSpace: durationText(astronaut.time_in_space),
+    evaTime: durationText(astronaut.eva_time),
+    firstFlight: Number.isFinite(firstFlightMillis) ? new Date(firstFlightMillis).toISOString() : null,
+    lastFlight: Number.isFinite(lastFlightMillis) ? new Date(lastFlightMillis).toISOString() : null,
+  };
+}
+
+function normalizeCrewManifest(payload, nowMs) {
+  const rows = Array.isArray(payload && payload.results) ? payload.results : [];
+  const now = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+  const lowerBound = now - 45 * 24 * 60 * 60 * 1000;
+  const upperBound = now + 4 * 365 * 24 * 60 * 60 * 1000;
+  return rows.map((flight) => {
+    const launch = flight && flight.launch;
+    const launchTime = Date.parse(launch && launch.net);
+    if (!launch || !launch.id || !Number.isFinite(launchTime) || launchTime < lowerBound || launchTime > upperBound) return null;
+    const seen = new Set();
+    const crew = [];
+    [flight.launch_crew, flight.onboard_crew].forEach((group) => {
+      (Array.isArray(group) ? group : []).forEach((entry) => {
+        const member = normalizeCrewMember(entry);
+        if (!member || seen.has(member.id)) return;
+        seen.add(member.id);
+        crew.push(member);
+      });
+    });
+    if (!crew.length) return null;
+    return {
+      launchId: cleanText(launch.id, "", 64),
+      launchName: cleanText(launch.name, "UNKNOWN MISSION", 160),
+      net: new Date(launchTime).toISOString(),
+      spacecraft: cleanText(flight.spacecraft && flight.spacecraft.name, "—", 100),
+      destination: cleanText(flight.destination, "—", 100),
+      crew,
+    };
+  }).filter(Boolean).slice(0, 12);
+}
+
+async function crewSeedFallback(request, env, reason) {
+  try {
+    if (!env || !env.ASSETS || typeof env.ASSETS.fetch !== "function") {
+      throw new Error("asset binding unavailable");
+    }
+    const seedUrl = new URL("/crew-snapshot.json", request.url);
+    const seedResponse = await env.ASSETS.fetch(new Request(seedUrl.toString(), {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    }));
+    if (!seedResponse.ok) throw new Error(`seed HTTP ${seedResponse.status}`);
+    const seed = await seedResponse.json();
+    if (!seed || !Array.isArray(seed.results) || !seed.results.length) {
+      throw new Error("seed payload empty");
+    }
+    const response = jsonResponse({
+      ...seed,
+      schema: 2,
+      role: "last-known-good crew seed",
+      fallback: true,
+      fallbackReason: cleanText(reason, "upstream unavailable", 48),
+      servedAt: new Date().toISOString(),
+    }, 200, {
+      "Cache-Control": "public, max-age=60, s-maxage=3600, stale-while-revalidate=86400",
+      "X-Robots-Tag": "noindex, nofollow",
+      "X-Spacecat-Cache": "FALLBACK",
+      "X-Spacecat-Schema": "2",
+      "X-Spacecat-Source": "Launch Library 2 static snapshot",
+    });
+    if (request.method === "HEAD") {
+      return withSecurityHeaders(new Response(null, {
+        status: response.status,
+        headers: response.headers,
+      }));
+    }
+    return withSecurityHeaders(response);
+  } catch (error) {
+    console.warn(`crew-manifest: static fallback failed · ${String(error)}`);
+    return withSecurityHeaders(jsonResponse({ error: "crew manifest unavailable" }, 503, {
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex, nofollow",
+      "X-Spacecat-Cache": "FAILED",
+      "X-Spacecat-Schema": "2",
+    }));
+  }
+}
+
+async function handleLaunchCrew(request, env, ctx) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return withSecurityHeaders(
+      jsonResponse({ error: "method not allowed" }, 405, { Allow: "GET, HEAD" })
+    );
+  }
+  const cache = caches.default;
+  const cacheKey = new Request(LL2_CREW_CACHE_URL, { method: "GET" });
+  const cached = await cache.match(cacheKey);
+  if (cached) return edgeCachedResponse(cached, request, "HIT");
+
+  let upstream;
+  try {
+    upstream = await fetch(LL2_CREW_API, {
+      headers: { Accept: "application/json", "User-Agent": "SPACE-CAT/1.0 (spacecat.watch)" },
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch (error) {
+    console.warn(`crew-manifest: network error · ${String(error)}`);
+    return crewSeedFallback(request, env, "network unavailable");
+  }
+  if (!upstream.ok) {
+    console.warn(`crew-manifest: upstream HTTP ${upstream.status}`);
+    return crewSeedFallback(request, env, `upstream HTTP ${upstream.status}`);
+  }
+
+  let payload;
+  try {
+    payload = await upstream.json();
+  } catch (error) {
+    console.warn(`crew-manifest: invalid JSON · ${String(error)}`);
+    return crewSeedFallback(request, env, "invalid upstream payload");
+  }
+  const results = normalizeCrewManifest(payload);
+  if (!results.length) {
+    console.warn("crew-manifest: no usable linked crew records");
+    return crewSeedFallback(request, env, "empty upstream manifest");
+  }
+
+  // Returning the compact manifest avoids proxying LL2's nested response graph
+  // through Pages. It is cheaper to cache, cannot overflow a response stream and
+  // keeps the browser contract stable when LL2 is slow or rate-limited.
+  const response = jsonResponse({
+    schema: 2,
+    source: "Launch Library 2",
+    role: "edge-normalized crew manifest",
+    fetchedAt: new Date().toISOString(),
+    results,
+  }, 200, {
+    "Cache-Control": "public, max-age=300, s-maxage=43200, stale-while-revalidate=86400",
+    "X-Robots-Tag": "noindex, nofollow",
+    "X-Spacecat-Cache": "MISS",
+    "X-Spacecat-Schema": "2",
+    "X-Spacecat-Source": "Launch Library 2",
+  });
+  const cacheWrite = cache.put(cacheKey, response.clone());
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(cacheWrite);
+  else await cacheWrite;
+  if (request.method === "HEAD") {
+    return withSecurityHeaders(new Response(null, { status: response.status, headers: response.headers }));
   }
   return withSecurityHeaders(response);
 }
@@ -720,6 +1164,309 @@ async function handleCneosFeed(request, ctx, feed) {
     }
     return withSecurityHeaders(
       jsonResponse({ error: "CNEOS uplink unavailable" }, 502, {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      })
+    );
+  }
+}
+
+function normalizeIssPosition(payload) {
+  if (!payload || Number(payload.id) !== 25544) return null;
+  const latitude = finiteNumber(payload.latitude);
+  const longitude = finiteNumber(payload.longitude);
+  const altitudeKm = finiteNumber(payload.altitude);
+  const velocityKph = finiteNumber(payload.velocity);
+  const footprintKm = finiteNumber(payload.footprint);
+  const solarLatitudeDeg = finiteNumber(payload.solar_lat);
+  const solarLongitudeDeg = finiteNumber(payload.solar_lon);
+  const timestamp = finiteNumber(payload.timestamp);
+  const observedAt = timestamp == null
+    ? null
+    : new Date(timestamp * 1000);
+  if (
+    latitude == null || latitude < -90 || latitude > 90 ||
+    longitude == null || longitude < -180 || longitude > 180 ||
+    altitudeKm == null || altitudeKm < 250 || altitudeKm > 600 ||
+    velocityKph == null || velocityKph < 20000 || velocityKph > 35000 ||
+    footprintKm == null || footprintKm < 3000 || footprintKm > 6000 ||
+    solarLatitudeDeg == null || solarLatitudeDeg < -90 || solarLatitudeDeg > 90 ||
+    solarLongitudeDeg == null || solarLongitudeDeg < -180 || solarLongitudeDeg > 180 ||
+    !observedAt || Number.isNaN(observedAt.getTime()) ||
+    cleanText(payload.units, "", 24).toLowerCase() !== "kilometers"
+  ) {
+    return null;
+  }
+  const visibility = cleanText(payload.visibility, "unknown", 24).toLowerCase();
+  return {
+    noradId: 25544,
+    name: "International Space Station",
+    observedAt: observedAt.toISOString(),
+    latitude,
+    longitude,
+    altitudeKm,
+    velocityKph,
+    visibility: visibility === "daylight" || visibility === "eclipsed"
+      ? visibility
+      : "unknown",
+    footprintKm,
+    solarLatitudeDeg,
+    solarLongitudeDeg,
+    units: "kilometers",
+  };
+}
+
+async function handleIssPosition(request, ctx) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return withSecurityHeaders(
+      jsonResponse({ error: "method not allowed" }, 405, { Allow: "GET, HEAD" })
+    );
+  }
+
+  const cache = caches.default;
+  const cacheKey = new Request(ISS_POSITION_CACHE_URL, { method: "GET" });
+  const cached = await cache.match(cacheKey);
+  let cachedPositionAge = Number.POSITIVE_INFINITY;
+  if (cached) {
+    try {
+      const body = await cached.clone().json();
+      cachedPositionAge = Date.now() - Date.parse(body.position?.observedAt || "");
+      const fetchedAge = Date.now() - Date.parse(body.fetchedAt || "");
+      if (
+        Number.isFinite(cachedPositionAge) && cachedPositionAge >= -60000 &&
+        Number.isFinite(fetchedAge) && fetchedAge >= 0 && fetchedAge < 10000
+      ) {
+        return edgeCachedResponse(cached, request, "HIT");
+      }
+    } catch (error) {
+      console.warn(`iss-position: cached payload unreadable · ${String(error)}`);
+    }
+  }
+
+  try {
+    const upstream = await fetch(ISS_POSITION_API, {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "SPACE-CAT/1.0 (spacecat.watch)",
+      },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!upstream.ok) throw new Error(`HTTP ${upstream.status}`);
+    const position = normalizeIssPosition(await upstream.json());
+    if (!position) throw new Error("invalid ISS position envelope");
+    const positionAge = Date.now() - Date.parse(position.observedAt);
+    if (!Number.isFinite(positionAge) || positionAge < -60000 || positionAge > 10 * 60 * 1000) {
+      throw new Error("ISS position outside freshness window");
+    }
+    const response = jsonResponse(
+      {
+        schema: 1,
+        source: "Where The ISS At",
+        fetchedAt: new Date().toISOString(),
+        position,
+      },
+      200,
+      {
+        "Cache-Control": "public, max-age=2, s-maxage=10",
+        "X-Robots-Tag": "noindex, nofollow",
+        "X-Spacecat-Cache": "MISS",
+      }
+    );
+    const cacheWrite = cache.put(cacheKey, response.clone());
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(cacheWrite);
+    else await cacheWrite;
+    if (request.method === "HEAD") {
+      return withSecurityHeaders(
+        new Response(null, { status: response.status, headers: response.headers })
+      );
+    }
+    return withSecurityHeaders(response);
+  } catch (error) {
+    console.warn(`iss-position: upstream failed · ${String(error)}`);
+    if (cached && cachedPositionAge >= -60000 && cachedPositionAge <= 30 * 60 * 1000) {
+      return edgeCachedResponse(cached, request, "STALE");
+    }
+    return withSecurityHeaders(
+      jsonResponse({ error: "ISS position uplink unavailable" }, 502, {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      })
+    );
+  }
+}
+
+function noaaUtc(value) {
+  const text = cleanText(value, "", 40);
+  if (!text) return null;
+  const zoned = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(text) ? text : `${text}Z`;
+  const time = Date.parse(zoned);
+  return Number.isFinite(time) ? new Date(time).toISOString() : null;
+}
+
+function normalizeNoaaKp(payload) {
+  if (!Array.isArray(payload)) return null;
+  const records = [];
+  if (payload.length && Array.isArray(payload[0])) {
+    const header = payload[0].map((value) => cleanText(value, "", 40).toLowerCase());
+    const timeIndex = header.indexOf("time_tag");
+    const kpIndex = header.indexOf("kp");
+    for (let index = 1; index < payload.length; index += 1) {
+      const row = payload[index];
+      if (!Array.isArray(row)) continue;
+      records.push({ time: row[timeIndex], kp: row[kpIndex] });
+    }
+  } else {
+    for (const row of payload) {
+      if (!row || typeof row !== "object") continue;
+      records.push({ time: row.time_tag, kp: row.Kp ?? row.kp });
+    }
+  }
+  const valid = records
+    .map((record) => ({ observedAt: noaaUtc(record.time), value: finiteNumber(record.kp) }))
+    .filter((record) => record.observedAt && record.value != null && record.value >= 0 && record.value <= 9)
+    .sort((a, b) => Date.parse(b.observedAt) - Date.parse(a.observedAt));
+  if (!valid.length) return null;
+  const latest = valid[0];
+  const scale = latest.value < 5
+    ? "G0"
+    : latest.value < 6
+      ? "G1"
+      : latest.value < 7
+        ? "G2"
+        : latest.value < 8
+          ? "G3"
+          : latest.value < 9
+            ? "G4"
+            : "G5";
+  return { observedAt: latest.observedAt, value: latest.value, stormScale: scale };
+}
+
+function summarizeAuroraHemisphere(rows, northern) {
+  let maxProbabilityPercent = 0;
+  let equatorwardLatitudeDeg = null;
+  let activeCellCount = 0;
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length < 3) continue;
+    const latitude = finiteNumber(row[1]);
+    const probability = finiteNumber(row[2]);
+    if (
+      latitude == null || latitude < -90 || latitude > 90 ||
+      probability == null || probability < 0 || probability > 100 ||
+      (northern ? latitude < 0 : latitude > 0)
+    ) {
+      continue;
+    }
+    maxProbabilityPercent = Math.max(maxProbabilityPercent, probability);
+    if (probability >= 10) {
+      activeCellCount += 1;
+      const absoluteLatitude = Math.abs(latitude);
+      equatorwardLatitudeDeg = equatorwardLatitudeDeg == null
+        ? absoluteLatitude
+        : Math.min(equatorwardLatitudeDeg, absoluteLatitude);
+    }
+  }
+  return { maxProbabilityPercent, equatorwardLatitudeDeg, activeCellCount };
+}
+
+function normalizeNoaaOvation(payload) {
+  if (!payload || !Array.isArray(payload.coordinates) || payload.coordinates.length > 70000) {
+    return null;
+  }
+  const observationAt = noaaUtc(payload["Observation Time"]);
+  const forecastAt = noaaUtc(payload["Forecast Time"]);
+  if (!observationAt || !forecastAt) return null;
+  const north = summarizeAuroraHemisphere(payload.coordinates, true);
+  const south = summarizeAuroraHemisphere(payload.coordinates, false);
+  if (north.maxProbabilityPercent <= 0 && south.maxProbabilityPercent <= 0) return null;
+  return {
+    observationAt,
+    forecastAt,
+    thresholdPercent: 10,
+    north,
+    south,
+  };
+}
+
+async function handleNightwatchGlobal(request, ctx) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return withSecurityHeaders(
+      jsonResponse({ error: "method not allowed" }, 405, { Allow: "GET, HEAD" })
+    );
+  }
+
+  const cache = caches.default;
+  const cacheKey = new Request(NIGHTWATCH_CACHE_URL, { method: "GET" });
+  const cached = await cache.match(cacheKey);
+  let cachedAge = Number.POSITIVE_INFINITY;
+  if (cached) {
+    try {
+      const body = await cached.clone().json();
+      cachedAge = Date.now() - Date.parse(body.fetchedAt || "");
+      if (Number.isFinite(cachedAge) && cachedAge >= 0 && cachedAge < 15 * 60 * 1000) {
+        return edgeCachedResponse(cached, request, "HIT");
+      }
+    } catch (error) {
+      console.warn(`nightwatch: cached payload unreadable · ${String(error)}`);
+    }
+  }
+
+  try {
+    const headers = {
+      Accept: "application/json",
+      "User-Agent": "SPACE-CAT/1.0 (spacecat.watch)",
+    };
+    const [kpResponse, auroraResponse] = await Promise.all([
+      fetch(NOAA_KP_API, { headers, signal: AbortSignal.timeout(8000) }),
+      fetch(NOAA_OVATION_API, { headers, signal: AbortSignal.timeout(12000) }),
+    ]);
+    if (!kpResponse.ok || !auroraResponse.ok) {
+      throw new Error(`NOAA HTTP ${kpResponse.status}/${auroraResponse.status}`);
+    }
+    const [kp, aurora] = await Promise.all([
+      kpResponse.json().then(normalizeNoaaKp),
+      auroraResponse.json().then(normalizeNoaaOvation),
+    ]);
+    if (!kp || !aurora) throw new Error("invalid NOAA nightwatch envelope");
+    const now = Date.now();
+    const kpAge = now - Date.parse(kp.observedAt);
+    const auroraAge = now - Date.parse(aurora.observationAt);
+    if (
+      !Number.isFinite(kpAge) || kpAge < -60000 || kpAge > 12 * 60 * 60 * 1000 ||
+      !Number.isFinite(auroraAge) || auroraAge < -60000 || auroraAge > 6 * 60 * 60 * 1000
+    ) {
+      throw new Error("NOAA nightwatch sources outside freshness window");
+    }
+    const response = jsonResponse(
+      {
+        schema: 1,
+        source: "NOAA Space Weather Prediction Center",
+        fetchedAt: new Date().toISOString(),
+        kp,
+        aurora,
+      },
+      200,
+      {
+        "Cache-Control": "public, max-age=60, s-maxage=900",
+        "X-Robots-Tag": "noindex, nofollow",
+        "X-Spacecat-Cache": "MISS",
+      }
+    );
+    const cacheWrite = cache.put(cacheKey, response.clone());
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(cacheWrite);
+    else await cacheWrite;
+    if (request.method === "HEAD") {
+      return withSecurityHeaders(
+        new Response(null, { status: response.status, headers: response.headers })
+      );
+    }
+    return withSecurityHeaders(response);
+  } catch (error) {
+    console.warn(`nightwatch: upstream failed · ${String(error)}`);
+    if (cached && cachedAge >= 0 && cachedAge <= 6 * 60 * 60 * 1000) {
+      return edgeCachedResponse(cached, request, "STALE");
+    }
+    return withSecurityHeaders(
+      jsonResponse({ error: "nightwatch uplink unavailable" }, 502, {
         "Cache-Control": "no-store",
         "X-Robots-Tag": "noindex, nofollow",
       })
@@ -1581,6 +2328,17 @@ function validApodDate(value) {
   return Number.isFinite(date.getTime()) && date >= first && date <= tomorrow ? String(value) : null;
 }
 
+// The terminal currently exposes only the daily postcard. Keep the public proxy
+// window deliberately small so a date sweep cannot burn the upstream NASA quota.
+function validPublicApodDate(value, nowMs = Date.now()) {
+  const date = validApodDate(value);
+  if (!date) return null;
+  const stamp = new Date(`${date}T00:00:00Z`).getTime();
+  const oldest = nowMs - 31 * 24 * 60 * 60 * 1000;
+  const newest = nowMs + 24 * 60 * 60 * 1000;
+  return stamp >= oldest && stamp <= newest ? date : null;
+}
+
 async function fetchApod(env, date) {
   const url = new URL(NASA_APOD_API);
   url.searchParams.set("api_key", cleanText(env && env.NASA_API_KEY, "DEMO_KEY", 128));
@@ -1611,7 +2369,7 @@ async function handleApod(request, env, ctx, requestUrl) {
   const rejected = cosmosMethodGuard(request);
   if (rejected) return rejected;
   const requestedDate = requestUrl.searchParams.get("date");
-  const date = requestedDate ? validApodDate(requestedDate) : new Date().toISOString().slice(0, 10);
+  const date = requestedDate ? validPublicApodDate(requestedDate) : new Date().toISOString().slice(0, 10);
   if (!date) return withSecurityHeaders(jsonResponse({ error: "invalid APOD date" }, 400, {
     "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow",
   }));
@@ -1654,7 +2412,7 @@ async function handleApod(request, env, ctx, requestUrl) {
 async function handleApodImage(request, env, ctx, requestUrl) {
   const rejected = cosmosMethodGuard(request);
   if (rejected) return rejected;
-  const date = validApodDate(requestUrl.searchParams.get("date"));
+  const date = validPublicApodDate(requestUrl.searchParams.get("date"));
   if (!date) return withSecurityHeaders(jsonResponse({ error: "invalid APOD date" }, 400, {
     "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow",
   }));
@@ -1677,6 +2435,45 @@ async function handleApodImage(request, env, ctx, requestUrl) {
       "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow",
     }));
   }
+}
+
+// Only fixed categories enter the dataset. Do not read/store IP, UA, referrer,
+// command arguments, URLs, location, or a persistent visitor/session identity.
+const ENGAGEMENT_EVENTS = new Set([
+  "first_command", "start_here", "track_started", "library_opened", "game_started",
+]);
+async function handleEngagement(request, env) {
+  const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
+  const finish = status => withSecurityHeaders(new Response(null, { status, headers }));
+  if (request.method !== "POST") return finish(405);
+  if (new URL(request.url).hostname !== CANONICAL_HOST ||
+      request.headers.get("Origin") !== `https://${CANONICAL_HOST}` ||
+      ["cross-site", "same-site"].includes(request.headers.get("Sec-Fetch-Site"))) return finish(403);
+  if (request.headers.get("DNT") === "1" || request.headers.get("Sec-GPC") === "1") return finish(204);
+  if (!/^application\/json(?:;|$)/i.test(request.headers.get("Content-Type") || "")) return finish(415);
+  if (Number(request.headers.get("Content-Length")) > 96) return finish(413);
+  let value;
+  try {
+    if (!request.body) return finish(400);
+    const reader = request.body.getReader();
+    let size = 0, text = "";
+    const decoder = new TextDecoder();
+    while (true) {
+      const { value: bytes, done } = await reader.read();
+      if (done) break;
+      size += bytes.byteLength;
+      if (size > 96) { await reader.cancel(); return finish(413); }
+      text += decoder.decode(bytes, { stream: true });
+    }
+    value = JSON.parse(text + decoder.decode());
+  } catch (_) { return finish(400); }
+  if (!value || Array.isArray(value) || Object.keys(value).length !== 1 ||
+      typeof value.event !== "string" || !ENGAGEMENT_EVENTS.has(value.event)) return finish(400);
+  if (!env.ENGAGEMENT || typeof env.ENGAGEMENT.writeDataPoint !== "function") return finish(503);
+  try {
+    env.ENGAGEMENT.writeDataPoint({ indexes: ["web"], blobs: [value.event, "v1"], doubles: [1] });
+  } catch (_) { return finish(503); }
+  return finish(204);
 }
 
 function jsonResponse(data, status = 200, extraHeaders = {}) {
@@ -1746,6 +2543,14 @@ function applyRouteMetadata(html, path, route) {
         `$1${route.staticProduct}$2`
       )
       .replace(
+        /(<p class="store-group-label" id="staticPhoneLabel">)[\s\S]*?(<\/p>)/,
+        `$1${route.staticPhoneLabel || "PHONE APPS · FREE · NO ADS"}$2`
+      )
+      .replace(
+        /(<p class="store-group-label" id="staticWatchLabel">)[\s\S]*?(<\/p>)/,
+        `$1${route.staticWatchLabel || "WATCH APPS · ONE-TIME PURCHASE"}$2`
+      )
+      .replace(
         /(<p class="dim" id="staticStoreStatus">)[\s\S]*?(<\/p>)/,
         `$1${route.staticStoreStatus}$2`
       )
@@ -1758,7 +2563,8 @@ function applyRouteMetadata(html, path, route) {
         `$1${route.staticFooter}$2`
       )
       ;
-    const localeSelfLink = `<a href="/${route.locale}" lang="${route.locale}">${route.locale.toUpperCase()}</a>`;
+    const localeUi = route.uiLocale || route.locale;
+    const localeSelfLink = `<a href="${path}" lang="${route.locale}">${localeUi.toUpperCase()}</a>`;
     updated = updated.replace(localeSelfLink, '<a href="/" lang="en">EN</a>');
   }
 
@@ -1776,8 +2582,12 @@ function applyRouteMetadata(html, path, route) {
         page.description = route.description;
         if (route.locale) page.inLanguage = route.locale;
         if (route.locale && route.appDescription) {
-          const app = graph.find((item) => item && Array.isArray(item["@type"]) && item["@type"].includes("MobileApplication"));
+          const app = graph.find((item) => item && item["@id"] === "https://spacecat.watch/#app");
           if (app) app.description = route.appDescription;
+          const phoneApp = graph.find((item) => item && item["@id"] === "https://spacecat.watch/#phone-app");
+          if (phoneApp && route.phoneAppDescription) phoneApp.description = route.phoneAppDescription;
+          const webApp = graph.find((item) => item && item["@type"] === "WebApplication");
+          if (webApp && route.staticProduct) webApp.description = route.staticProduct;
         }
         return `<script type="application/ld+json">\n${JSON.stringify(data)}\n</script>`;
       } catch {
@@ -1787,11 +2597,25 @@ function applyRouteMetadata(html, path, route) {
   );
 }
 
-function withSecurityHeaders(response) {
+function withDocumentCache(response, language = "en") {
+  const headers = new Headers(response.headers);
+  const contentType = headers.get("Content-Type") || "";
+  if (!contentType.toLowerCase().includes("text/html")) return response;
+  headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=86400");
+  headers.set("Content-Language", language);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+function withSecurityHeaders(response, sameOriginFrame = false) {
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
-  headers.set("X-Frame-Options", "DENY");
+  headers.set("X-Frame-Options", sameOriginFrame ? "SAMEORIGIN" : "DENY");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   headers.set(
     "Permissions-Policy",
     "camera=(), microphone=(), geolocation=(self), payment=(), usb=()"
@@ -1801,7 +2625,7 @@ function withSecurityHeaders(response) {
     [
       "default-src 'self'",
       "base-uri 'self'",
-      "frame-ancestors 'none'",
+      sameOriginFrame ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
       "form-action 'none'",
       "img-src 'self' data:",
       "media-src 'self'",

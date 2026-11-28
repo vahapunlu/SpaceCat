@@ -75,7 +75,7 @@ ok(index.includes('setCommandDockBusy(commandDockLabel(id));'),
   'Experience Kernel moves every dominant scene into dock busy state');
 ok(index.includes('setCommandDockReady();\n      scroll();'),
   'Experience Kernel restores the dock before returning to the latest output');
-ok(index.includes("setCommandDockBusy(options.focus?'MISSION FOCUS ACTIVE':'LIVE SYNC ACTIVE')"),
+ok(index.includes("setCommandDockBusy(options.focus?'MISSION FOCUS ACTIVE':'SOURCE WATCH ACTIVE')"),
   'focus and inline live tracking identify themselves precisely');
 ok(index.includes("if(document.activeElement===input)input.blur();"),
   'dominant entry dismisses the phone keyboard');
@@ -84,7 +84,7 @@ ok(index.includes('padding-bottom:calc(var(--dock-space) + 8px)'),
   'phone Mission Focus reserves room for the visible dock');
 ok(index.includes('100dvh - var(--dock-space) - 24px'),
   'inline track reveal accounts for the dock height');
-ok(index.includes('setCommandDockReady();\n    var mobileLanding=innerWidth<=600'),
+ok(index.includes('setCommandDockReady();\n    var mobileLanding=MOBILE_UI'),
   'dock becomes visible as soon as the terminal is ready');
 
 const script = index.match(/<script>([\s\S]*?)<\/script>/);

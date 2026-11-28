@@ -49,7 +49,7 @@ const fallback = api.missionTimeline({rocket:'Falcon 9', timeline:[]});
 ok(fallback.trusted === false && fallback.source === 'GENERIC PROFILE', 'missing timeline uses disclosed fallback');
 ok(fallback.end === 540, 'generic Falcon profile retains bounded end');
 
-ok(index.includes('MISSION ANOMALY · NOMINAL TIMELINE TERMINATED'), 'flight anomaly terminates nominal path');
+ok(index.includes('SOURCE REPORTS ANOMALY · MODEL HALTED'), 'flight anomaly terminates nominal path');
 ok(index.includes('SOURCE-REPORTED ANOMALY · PATH FROZEN'), 'anomaly freezes the last symbolic frame');
 ok(index.includes('DUAL CHANNEL · PLANNED EVENTS'), 'dual-stage hero is present');
 ok(index.includes('PAYLOAD DEPLOYED · SOURCE'), 'payload-deployed state is visible');

@@ -39,7 +39,7 @@ ok(index.includes('HISTORICAL REFERENCE · NOT FLIGHT CERTIFICATION'), 'records 
 ok(index.includes('Public NASA/NTRS technical documents mounted as remote PDF pointers.'), 'library explains remote mounting');
 ok(index.includes("'/library nasa-ntrs remote-ro'"), 'library is declared in the virtual mount table');
 
-const catalog = between(index, 'var LIBRARY_DOCUMENTS=[', 'var RLL_FALLBACK=');
+const catalog = between(index, 'var LIBRARY_DOCUMENTS=[', 'var RLL_PRIMARY=');
 const ids = [
   '20170001761', '20010066713', '20240002646', '19710019929', '19760023196',
   '19770009165', '19750012398', '20090001165', '19700020430', '20170001809'

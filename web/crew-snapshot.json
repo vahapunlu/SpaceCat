@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "source": "Launch Library 2",
+  "role": "last-known-good crew seed",
+  "snapshotAt": "2026-08-04T06:22:11.000Z",
+  "results": [
+    {
+      "launchId": "0c69c87a-a253-4cdd-b83f-f434ff0f666b",
+      "launchName": "Soyuz 2.1a | Soyuz MS-30",
+      "net": "2027-03-31T00:00:00.000Z",
+      "spacecraft": "Soyuz MS-30",
+      "destination": "International Space Station",
+      "crew": [
+        {"id": 652, "name": "Dmitriy Petelin", "role": "Commander", "agency": "RFSA", "nationality": "Russia", "status": "Active", "inSpace": false, "timeInSpace": "370d 21h 22m 11s", "evaTime": "1d 15h 46m 27s", "firstFlight": "2022-09-21T13:54:49.000Z", "lastFlight": "2022-09-21T13:54:49.000Z"},
+        {"id": 709, "name": "Deniz Burnham", "role": "Flight Engineer", "agency": "NASA", "nationality": "United States of America", "status": "Active", "inSpace": false, "timeInSpace": "0d", "evaTime": "0d", "firstFlight": null, "lastFlight": null},
+        {"id": 756, "name": "Konstantin Borisov", "role": "Flight Engineer", "agency": "RFSA", "nationality": "Russia", "status": "Active", "inSpace": false, "timeInSpace": "199d 2h 19m 33s", "evaTime": "0d", "firstFlight": "2023-08-26T07:27:27.000Z", "lastFlight": "2023-08-26T07:27:27.000Z"}
+      ]
+    },
+    {
+      "launchId": "99875c7b-400c-40e2-b16c-bb9b2a02a0d8",
+      "launchName": "Falcon 9 Block 5 | Vast-1",
+      "net": "2027-07-31T00:00:00.000Z",
+      "spacecraft": "Crew Dragon",
+      "destination": "Haven-1",
+      "crew": [
+        {"id": 919, "name": "Arnaud Prost", "role": "Flight Engineer", "agency": "ESA", "nationality": "France", "status": "In-Training", "inSpace": false, "timeInSpace": "0d", "evaTime": "0d", "firstFlight": null, "lastFlight": null}
+      ]
+    },
+    {
+      "launchId": "18441371-8b2e-457c-afb5-1ec1b11ab630",
+      "launchName": "Falcon 9 Block 5 | Crew-13",
+      "net": "2026-09-12T22:34:00.000Z",
+      "spacecraft": "Crew Dragon Grace",
+      "destination": "International Space Station",
+      "crew": [
+        {"id": 582, "name": "Jessica Watkins", "role": "Spacecraft Commander", "agency": "NASA", "nationality": "United States of America", "status": "Active", "inSpace": false, "timeInSpace": "170d 13h 2m 8s", "evaTime": "0d", "firstFlight": "2022-04-27T07:52:55.000Z", "lastFlight": "2022-04-27T07:52:55.000Z"},
+        {"id": 642, "name": "Joshua Kutryk", "role": "Flight Engineer", "agency": "CSA", "nationality": "Canada", "status": "Active", "inSpace": false, "timeInSpace": "0d", "evaTime": "0d", "firstFlight": null, "lastFlight": null},
+        {"id": 710, "name": "Luke Delaney", "role": "Pilot", "agency": "NASA", "nationality": "United States of America", "status": "Active", "inSpace": false, "timeInSpace": "0d", "evaTime": "0d", "firstFlight": null, "lastFlight": null},
+        {"id": 915, "name": "Sergey Teteryatnikov", "role": "Flight Engineer", "agency": "RFSA", "nationality": "Russia", "status": "Active", "inSpace": false, "timeInSpace": "0d", "evaTime": "0d", "firstFlight": null, "lastFlight": null}
+      ]
+    }
+  ]
+}

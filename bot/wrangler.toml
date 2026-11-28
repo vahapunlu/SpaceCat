@@ -2,6 +2,11 @@ name = "spacecat-bot"
 main = "src/index.js"
 compatibility_date = "2026-07-29"
 
+[vars]
+# Bot only. To restore LL2 verification, set to "true" and deploy this Worker.
+# Web LL2 fallback is independent and remains enabled.
+LL2_VERIFY_ENABLED = "false"
+
 [triggers]
 crons = ["*/15 * * * *"]
 

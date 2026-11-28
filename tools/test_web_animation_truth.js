@@ -39,12 +39,12 @@ ok(JSON.stringify(seqA) === JSON.stringify(seqB), 'same mission and lane produce
 ok(JSON.stringify(seqA) !== JSON.stringify(seqC), 'cinema and live lanes receive distinct deterministic sequences');
 ok(seqA.every(value => value >= 0 && value < 1), 'deterministic scene values stay in range');
 
-const cinemaBlock = index.match(/function runCinema\(m,realMission\)\{[\s\S]*?\/\* ══ LIVE SYNC/);
+const cinemaBlock = index.match(/function runCinema\(m,realMission\)\{[\s\S]*?\/\* ══ SOURCE WATCH/);
 const liveBlock = index.match(/function runLive\(m,realMission,options\)\{[\s\S]*?\/\* ── SHELL/);
 ok(!!cinemaBlock && !!liveBlock, 'both animation engines are inspectable');
 ok(!cinemaBlock[0].includes('Math.random'), 'cinema scene has no nondeterministic random source');
 ok(!liveBlock[0].includes('Math.random'), 'live scene has no nondeterministic random source');
-ok((index.match(/if\(document\.hidden\)return;/g) || []).length === 2, 'both dominant launch scenes pause while the page is hidden');
+ok(cinemaBlock[0].includes('if(document.hidden)return;') && liveBlock[0].includes('if(document.hidden)return;'), 'both dominant launch scenes pause while the page is hidden');
 ok(index.includes('experienceInterval(experienceId,step,reduce?480:120)'), 'live scene lowers its update rate for reduced-motion users');
 
 ok(index.includes('│ MODEL ALT'), 'altitude is labeled as a model');
@@ -56,6 +56,10 @@ ok(index.includes("eventBeat==='MAXQ'") && index.includes("eventBeat==='SEP'"), 
 ok(index.includes("eventBeat==='FAIRING'") && index.includes("eventBeat==='DEPLOY'"), 'fairing and deployment receive bounded event beats');
 ok(index.includes("eventBeat==='LAND_BURN'"), 'landing burn receives a bounded booster beat');
 ok(index.includes('modelT<mecoSec') && index.includes('modelT>=sesSec&&modelT<secoSec'), 'engine flame follows planned cutoff/start windows');
+ok(index.includes('if(flightConfirmed&&ignition&&modelT<3.5') && index.includes('if(flightConfirmed&&modelT>=endSec)'),
+  'smoke and orbit scenes require source-confirmed flight');
+ok(index.includes("if(flightConfirmed&&modelT>=EV[ei][0]"),
+  'planned events cannot fire before source-confirmed flight');
 
 ok(index.includes('.truth-strip') && index.includes('overflow-wrap:anywhere'), 'truth legend wraps safely on narrow screens');
 ok(index.includes('.truth-strip{font-size:11px;letter-spacing:.02em}'), 'truth legend has a compact phone treatment');
