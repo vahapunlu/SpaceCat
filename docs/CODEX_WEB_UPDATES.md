@@ -57,6 +57,11 @@ Yayın durumu: **web ve bot production'da doğrulandı**.
   dokümanı. Bu kapsam önceki aylardan kalan üretim değişikliklerini de içerir;
   tamamı bu oturumda yazılmış değildir. Telefon/saat/diğer mevcut kullanıcı
   değişiklikleri bu kontrol noktasına alınmaz. Dal: `codex/review-hardening-2026-11-28`.
+  `fdf50f4` kontrol noktası origin'e gönderildi; main değiştirilmedi.
+  Listening Room testi yerel prototip kopyasına bağımlılıktan çıkarılıp doğrudan
+  üretim signal.mjs üzerinde saat/dalga/FFT/sessizlik/NaN davranışlarını sınar.
+  Git arşivinden oluşturulan temiz kopyada da 49/49 test geçti; yerel prototip,
+  keystore veya node_modules gerekmedi.
 
 
 ## 2026-11-26 — CODEX · TERELLA keşif komutu (yayında)

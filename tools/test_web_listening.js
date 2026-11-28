@@ -3,7 +3,18 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const html=read('web/index.html'),page=read('web/listening/index.html'),receiver=read('web/listening/receiver.mjs'),worker=read('web/_worker.js');
 new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
-assert.equal(read('web/listening/signal.mjs'),read('prototypes/satellite-listening/signal.mjs'));
+// Test the shipped signal engine directly: a clean checkout has no local prototypes.
+const signal=new Function(read('web/listening/signal.mjs').replace(/^export /gm,'')+';return {clock,spectrumRow,GLYPHS,waveform,audioMetrics};')();
+assert.equal(signal.clock(-1),'00:00');assert.equal(signal.clock(NaN),'00:00');assert.equal(signal.clock(487.172),'08:07');
+assert.equal(signal.waveform(new Float32Array(100),40).split('\n').length,5);
+assert.equal(signal.audioMetrics(new Float32Array(1024).fill(-Infinity),new Float32Array(2048),48000,2048).frequency,0);
+assert.equal(signal.audioMetrics(new Float32Array(1024),new Float32Array(2048).fill(.5),48000,2048).level,20*Math.log10(.5));
+const bins=new Float32Array(1024).fill(-Infinity);
+assert.equal(signal.spectrumRow(bins,48000,2048,40),' '.repeat(40));
+bins.fill(-25);assert.equal(signal.spectrumRow(bins,48000,2048,76),'@'.repeat(76));
+bins.fill(-90);bins[43]=-25;const spectrum=signal.spectrumRow(bins,48000,2048,40);
+assert.ok(spectrum.includes('@'));assert.ok([...spectrum].every(c=>signal.GLYPHS.includes(c)));
+bins.fill(NaN);assert.equal(signal.spectrumRow(bins,48000,2048,40),' '.repeat(40));
 assert.equal(fs.statSync(path.join(root,'web/listening/assets/iss-3589954.mp3')).size,5846732);
 assert.match(page,/ARCHIVE PLAYBACK \/ NOT LIVE/);assert.match(page,/CC BY-SA 4.0/);assert.match(page,/#3589954/);
 assert.match(page,/preload="none"/);assert.doesNotMatch(page,/\sautoplay\b|LOCAL PROTOTYPE|\[LOCAL\]/);
