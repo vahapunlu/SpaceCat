@@ -1,0 +1,74 @@
+name: LL2 shared launch history
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  id-token: write
+concurrency:
+  group: ll2-journal
+  cancel-in-progress: false
+jobs:
+  poll:
+    if: github.repository == 'vahapunlu/SpaceCat' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Reserve one check and submit the published calendar
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const target = 'https://spacecat-bot.fanleaguetap.workers.dev/ll2-journal';
+          const source = 'https://ll.thespacedevs.com';
+          const get = (url, options) => fetch(url, {redirect:'error', signal:AbortSignal.timeout(15000), ...options});
+          const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          url.searchParams.set('audience', target);
+          const identity = await get(url, {headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}});
+          if (!identity.ok) throw Error('GitHub identity unavailable: '+identity.status);
+          const token = (await identity.json()).value;
+          if (!token) throw Error('Missing GitHub identity');
+          console.log('::add-mask::'+token);
+          async function send(action, headers={}, body='') {
+            const r = await get(target, {method:'POST', body, headers:{
+              Authorization:'Bearer '+token, 'X-Journal-Action':action, ...headers,
+            }});
+            if (!r.ok) throw Error('Journal '+action+': '+r.status);
+            return r.json();
+          }
+          let claim = await send('claim');
+          // Allow for a delayed scheduler without losing a whole slot to seconds of jitter.
+          const wait = claim.retryAt - Date.now();
+          if (claim.status === 'waiting' && wait > 0 && wait <= 90000) {
+            await new Promise(resolve=>setTimeout(resolve,wait+1000));
+            claim = await send('claim');
+          }
+          if (claim.status === 'waiting') {
+            console.log('D1 cooldown until', new Date(claim.retryAt).toISOString());
+            process.exit(0);
+          }
+          if (claim.status !== 'claimed') throw Error('No valid reservation');
+          const userAgent = 'SPACE-CAT/1.0 (spacecat.watch)';
+          const check = await get(source+'/2.3.0/api-throttle/', {headers:{Accept:'application/json','User-Agent':userAgent}});
+          let response = check, retry = check.headers.get('retry-after'), body = '', http = check.status;
+          if (check.ok) {
+            const q = await check.json();
+            const {your_request_limit:limit,current_use:used,next_use_secs:delay} = q;
+            if (![limit,used,delay].every(x=>Number.isFinite(x)&&x>=0)) throw Error('Unexpected quota response');
+            console.log('LL2 anonymous usage', used, '/', limit, 'wait seconds', delay);
+            if (delay > 0 || used >= Math.min(15,limit)) {
+              http = 429;
+              retry = String(Math.ceil(delay));
+            } else {
+              response = await get(source+'/launches/latest/feed.ics', {headers:{Accept:'text/calendar','User-Agent':userAgent}});
+              http = response.status;
+              retry = response.headers.get('retry-after');
+              if (http === 200) body = await response.text();
+            }
+          }
+          const outcome = await send('finish', {
+            'X-Journal-Attempt':String(claim.attempt), 'X-Journal-Http':String(http),
+            'X-Journal-Retry':retry || '', 'Content-Type':'text/calendar',
+          }, body);
+          console.log('LL2 journal',http,outcome.status,outcome.checkedAt,outcome.count);
+          if (outcome.status !== 'recorded') throw Error('LL2 journal did not advance');
+          NODE
