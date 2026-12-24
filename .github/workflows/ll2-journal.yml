@@ -1,4 +1,4 @@
-name: LL2 shared launch history
+name: LL2 launch history and crew
 on:
   schedule:
     - cron: '17,47 * * * *'
@@ -11,15 +11,45 @@ concurrency:
 jobs:
   poll:
     if: github.repository == 'vahapunlu/SpaceCat' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        feed: [journal, crew]
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - name: Reserve one check and submit the published calendar
+      - name: Reserve a D1 check and fetch only when due
+        env:
+          LL2_FEED: ${{ matrix.feed }}
         shell: bash
         run: |
           node --input-type=module <<'NODE'
           const target = 'https://spacecat-bot.fanleaguetap.workers.dev/ll2-journal';
           const source = 'https://ll.thespacedevs.com';
+          const feed = process.env.LL2_FEED;
+          if (!['journal','crew'].includes(feed)) throw Error('Unknown feed');
+          const crew = feed === 'crew';
+          const mime = crew ? 'application/json' : 'text/calendar';
+          // Reduce the detailed launch graph before sending it to the Worker.
+          function flights(payload) {
+            const results = [];
+            for (const {id,name,net,rocket} of payload.results || []) {
+              for (const stage of rocket?.spacecraft_stage || []) {
+                const members = entries => (entries || []).slice(0,20).map(({role,astronaut:a}) => ({
+                  role:{role:role?.role,name:role?.name},
+                  astronaut:a && {id:a.id,name:a.name,in_space:a.in_space,time_in_space:a.time_in_space,
+                    eva_time:a.eva_time,first_flight:a.first_flight,last_flight:a.last_flight,
+                    agency:{abbrev:a.agency?.abbrev,name:a.agency?.name},status:{name:a.status?.name},
+                    nationality:[{name:a.nationality?.[0]?.name}]},
+                }));
+                results.push({launch:{id,name,net},spacecraft:{name:stage.spacecraft?.name},
+                  destination:stage.destination,launch_crew:members(stage.launch_crew),
+                  onboard_crew:members(stage.onboard_crew)});
+              }
+            }
+            return JSON.stringify({results});
+          }
           const get = (url, options) => fetch(url, {redirect:'error', signal:AbortSignal.timeout(15000), ...options});
           const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
           url.searchParams.set('audience', target);
@@ -30,7 +60,7 @@ jobs:
           console.log('::add-mask::'+token);
           async function send(action, headers={}, body='') {
             const r = await get(target, {method:'POST', body, headers:{
-              Authorization:'Bearer '+token, 'X-Journal-Action':action, ...headers,
+              Authorization:'Bearer '+token, 'X-Journal-Action':action, 'X-LL2-Feed':feed, ...headers,
             }});
             if (!r.ok) throw Error('Journal '+action+': '+r.status);
             return r.json();
@@ -59,16 +89,19 @@ jobs:
               http = 429;
               retry = String(Math.ceil(delay));
             } else {
-              response = await get(source+'/launches/latest/feed.ics', {headers:{Accept:'text/calendar','User-Agent':userAgent}});
+              const since = new Date(claim.attempt-45*86400000).toISOString().slice(0,10);
+              const path = crew ? '/2.3.0/launches/?is_crewed=true&mode=detailed&limit=12&ordering=net&net__gte='+since
+                                : '/launches/latest/feed.ics';
+              response = await get(source+path, {headers:{Accept:mime,'User-Agent':userAgent}});
               http = response.status;
               retry = response.headers.get('retry-after');
-              if (http === 200) body = await response.text();
+              if (http === 200) body = crew ? flights(await response.json()) : await response.text();
             }
           }
           const outcome = await send('finish', {
             'X-Journal-Attempt':String(claim.attempt), 'X-Journal-Http':String(http),
-            'X-Journal-Retry':retry || '', 'Content-Type':'text/calendar',
+            'X-Journal-Retry':retry || '', 'Content-Type':mime,
           }, body);
-          console.log('LL2 journal',http,outcome.status,outcome.checkedAt,outcome.count);
-          if (outcome.status !== 'recorded') throw Error('LL2 journal did not advance');
+          console.log('LL2',feed,http,outcome.status,outcome.checkedAt,outcome.count);
+          if (outcome.status !== 'recorded') throw Error('LL2 '+feed+' did not advance');
           NODE
