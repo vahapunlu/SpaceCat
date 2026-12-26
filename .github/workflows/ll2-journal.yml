@@ -1,7 +1,8 @@
 name: LL2 launch history and crew
 on:
   schedule:
-    - cron: '17,47 * * * *'
+    # Queue ahead of the UTC half-hour. A delayed start can still reach the boundary.
+    - cron: '14,44 * * * *'
   workflow_dispatch:
 permissions:
   id-token: write
@@ -17,7 +18,7 @@ jobs:
       matrix:
         feed: [journal, crew]
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 32
     steps:
       - name: Reserve a D1 check and fetch only when due
         env:
@@ -50,16 +51,17 @@ jobs:
             }
             return JSON.stringify({results});
           }
-          // Give scheduled jobs eight minutes of startup slack. Never hold a
-          // reservation or a short-lived identity while aligning to :25/:55.
+          // Wait for :00/:30 before taking a lease or requesting credentials.
+          // A runner arriving past its boundary must not defer for another 30m.
           const minute = 60000, period = 30*minute, started = Date.now();
           const scheduled = process.env.GITHUB_EVENT_NAME === 'schedule';
           const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
           const phase = started % period;
-          if (!crew && scheduled && phase >= 17*minute && phase < 25*minute) {
-            console.log('Aligning journal to',new Date(started-phase+25*minute).toISOString());
-            await sleep(25*minute-phase);
+          if (!crew && scheduled && phase >= 14*minute) {
+            console.log('Aligning journal to',new Date(started-phase+period).toISOString());
+            await sleep(period-phase);
           }
+          const waitDeadline = Date.now() + 12*minute;
           // Include body reads in the timeout. Do not retry ambiguous writes
           // or charge a second LL2 data request for a timed-out download.
           async function request(stage, url, options, ms, read) {
@@ -92,10 +94,10 @@ jobs:
             });
           }
           let claim = await send('claim');
-          // D1 remains the only authority. Bound the total wait, including
-          // alignment, and obtain a fresh token before claiming after a delay.
+          // D1 remains the only authority. Bound the additional wait and
+          // obtain a fresh token before claiming after a delay.
           if (scheduled && claim.status === 'waiting' && Number.isSafeInteger(claim.retryAt) &&
-              claim.retryAt <= started + 12*minute && claim.retryAt >= started) {
+              claim.retryAt <= waitDeadline && claim.retryAt >= started) {
             console.log('Waiting for D1 until',new Date(claim.retryAt).toISOString());
             await sleep(Math.max(0,claim.retryAt-Date.now())+250);
             token = await identity();
